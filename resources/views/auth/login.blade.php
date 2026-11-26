@@ -156,7 +156,7 @@
 
         {{-- Footer Hak Cipta Ringkas --}}
         <div class="mt-6 text-center text-xs text-slate-400">
-            <p>© {{ date('Y') }} Yayasan Rumah Harapan • Divisi Pendidikan Anak Asuh</p>
+            <p>© {{ date('Y') }} <strong class="font-semibold text-slate-600">SIPEPA</strong> — Yayasan Rumah Harapan • Divisi Pendidikan Anak Asuh</p>
         </div>
     </div>
 

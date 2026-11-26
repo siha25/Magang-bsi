@@ -77,16 +77,7 @@
             </main>
 
             {{-- Footer Aplikasi --}}
-            <footer class="mt-auto border-t border-emerald-100/60 bg-white/70 py-4 px-6 text-center text-xs text-slate-500">
-                <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-                    <p>© {{ date('Y') }} <strong class="text-emerald-800">Yayasan Rumah Harapan</strong> — Divisi Pendidikan Anak Asuh.</p>
-                    <div class="flex items-center gap-4 text-[11px] text-slate-400">
-                        <span>Portal Pengurus Pusat</span>
-                        <span>•</span>
-                        <span class="text-emerald-600 font-medium">Monitoring Multi-Cabang</span>
-                    </div>
-                </div>
-            </footer>
+            @include('layouts.partials.footer')
         </div>
     </div>
 
