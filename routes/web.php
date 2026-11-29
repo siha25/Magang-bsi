@@ -123,6 +123,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     // =========================================================================
     Route::prefix('pusat')->name('pusat.')->middleware('role:pusat')->group(function () {
         Route::get('/', [PusatDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/dashboard/kegiatan-detail', [PusatDashboardController::class, 'kegiatanDetail'])->name('dashboard.kegiatan-detail');
 
         // Ganti Bahasa (i18n) - Shortcut navbar Pusat
         Route::post('/ganti-bahasa', [PusatPengaturanController::class, 'switchLocale'])->name('ganti-bahasa');
