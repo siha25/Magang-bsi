@@ -102,16 +102,18 @@
         </form>
     </div>
 
-    {{-- Grafik Jumlah Kegiatan & Kehadiran per Cabang --}}
+    {{-- Grafik Jumlah Kegiatan & Tidak Mengirim per Cabang --}}
     <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-100/90 shadow-xs">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-                <h3 class="text-sm font-bold text-slate-900">Grafik Jumlah Kegiatan & Total Kehadiran per Cabang</h3>
-                <p class="text-xs text-slate-500">Perbandingan intensitas kegiatan dan partisipasi santri antar cabang</p>
+                <h3 class="text-sm font-bold text-slate-900">Grafik Jumlah Kegiatan &amp; Tidak Mengirim Kegiatan per Cabang</h3>
+                <p class="text-xs text-slate-500">
+                    Periode evaluasi: <span class="font-semibold text-slate-700">{{ $chart_periode_label }}</span> ({{ $chart_total_hari }} hari) &bull; Tidak mengirim dihitung dari hari tanpa laporan kegiatan.
+                </p>
             </div>
-            <div class="flex items-center gap-4 text-xs">
+            <div class="flex flex-wrap items-center gap-4 text-xs">
                 <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-emerald-600"></span> Jumlah Kegiatan</span>
-                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-orange-500"></span> Total Kehadiran Peserta</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-rose-500"></span> Tidak Mengirim (Hari)</span>
             </div>
         </div>
         <div class="relative h-72 sm:h-80 w-full">
@@ -407,7 +409,13 @@
 document.addEventListener('DOMContentLoaded', function () {
     const labels = @json($chart_labels);
     const dataKegiatan = @json($chart_kegiatan);
-    const dataKehadiran = @json($chart_kehadiran);
+    const dataTidakMengirim = @json($chart_tidak_mengirim);
+    const dataHariMengirim = @json($chart_hari_mengirim);
+    const totalHariPeriode = {{ $chart_total_hari }};
+
+    const isDark = document.documentElement.classList.contains('dark');
+    const tickColor = isDark ? '#cbd5e1' : '#475569';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(226, 232, 240, 0.6)';
 
     const ctx = document.getElementById('chartKegiatanKehadiran');
     if (ctx) {
@@ -421,16 +429,14 @@ document.addEventListener('DOMContentLoaded', function () {
                         data: dataKegiatan.length ? dataKegiatan : [0],
                         backgroundColor: 'rgba(5, 150, 105, 0.85)',
                         hoverBackgroundColor: 'rgba(4, 120, 87, 1)',
-                        borderRadius: 6,
-                        yAxisID: 'y'
+                        borderRadius: 6
                     },
                     {
-                        label: 'Total Kehadiran Peserta',
-                        data: dataKehadiran.length ? dataKehadiran : [0],
-                        backgroundColor: 'rgba(249, 115, 22, 0.85)',
-                        hoverBackgroundColor: 'rgba(234, 88, 12, 1)',
-                        borderRadius: 6,
-                        yAxisID: 'y1'
+                        label: 'Tidak Mengirim (Hari)',
+                        data: dataTidakMengirim.length ? dataTidakMengirim : [0],
+                        backgroundColor: 'rgba(239, 68, 68, 0.85)',
+                        hoverBackgroundColor: 'rgba(220, 38, 38, 1)',
+                        borderRadius: 6
                     }
                 ]
             },
@@ -439,29 +445,35 @@ document.addEventListener('DOMContentLoaded', function () {
                 maintainAspectRatio: false,
                 plugins: {
                     legend: { display: false },
-                    tooltip: { mode: 'index', intersect: false }
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false,
+                        callbacks: {
+                            label: (ctx) => {
+                                const val = ctx.parsed.y ?? 0;
+                                if (ctx.datasetIndex === 0) {
+                                    return `${ctx.dataset.label}: ${val} kegiatan`;
+                                }
+                                return `${ctx.dataset.label}: ${val} hari (dari ${totalHariPeriode} hari)`;
+                            },
+                            afterBody: (items) => {
+                                if (!items.length) return [];
+                                const idx = items[0].dataIndex;
+                                const hariKirim = dataHariMengirim[idx] ?? 0;
+                                return [`Hari aktif mengirim: ${hariKirim} dari ${totalHariPeriode} hari`];
+                            }
+                        }
+                    }
                 },
                 scales: {
                     y: {
-                        type: 'linear',
-                        display: true,
-                        position: 'left',
                         beginAtZero: true,
-                        title: { display: true, text: 'Jumlah Kegiatan', font: { size: 10 } },
-                        ticks: { precision: 0, font: { size: 11 } },
-                        grid: { color: 'rgba(226, 232, 240, 0.6)' }
-                    },
-                    y1: {
-                        type: 'linear',
-                        display: true,
-                        position: 'right',
-                        beginAtZero: true,
-                        title: { display: true, text: 'Total Kehadiran (Santri)', font: { size: 10 } },
-                        ticks: { precision: 0, font: { size: 11 } },
-                        grid: { drawOnChartArea: false }
+                        title: { display: true, text: 'Jumlah (Kegiatan / Hari)', color: tickColor, font: { size: 10 } },
+                        ticks: { precision: 0, color: tickColor, font: { size: 11 } },
+                        grid: { color: gridColor }
                     },
                     x: {
-                        ticks: { font: { size: 11 } },
+                        ticks: { color: tickColor, font: { size: 11 } },
                         grid: { display: false }
                     }
                 }

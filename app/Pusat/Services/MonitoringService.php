@@ -610,34 +610,79 @@ class MonitoringService
             $query->where('kategori', $filters['kategori']);
         }
 
-        // Data Agregasi Grafik: Jumlah Kegiatan & Kehadiran per Cabang
+        // Data Agregasi Grafik: Jumlah Kegiatan & Jumlah Hari Tidak Mengirim Kegiatan per Cabang
+        $today = Carbon::today();
+        $hasMulai = ! empty($filters['tanggal_mulai']);
+        $hasSelesai = ! empty($filters['tanggal_selesai']);
+
+        if ($hasMulai && $hasSelesai) {
+            $chartStart = $this->parseSafeDate($filters['tanggal_mulai'], $today->copy()->startOfMonth())->startOfDay();
+            $chartEnd = $this->parseSafeDate($filters['tanggal_selesai'], $today->copy())->startOfDay();
+        } elseif ($hasMulai) {
+            $chartStart = $this->parseSafeDate($filters['tanggal_mulai'], $today->copy()->startOfMonth())->startOfDay();
+            $chartEnd = $chartStart->greaterThan($today) ? $chartStart->copy() : $today->copy()->startOfDay();
+        } elseif ($hasSelesai) {
+            $chartEnd = $this->parseSafeDate($filters['tanggal_selesai'], $today->copy())->startOfDay();
+            $chartStart = $chartEnd->copy()->startOfMonth()->startOfDay();
+        } else {
+            $chartStart = $today->copy()->startOfMonth()->startOfDay();
+            $chartEnd = $today->copy()->startOfDay();
+        }
+
+        if ($chartStart->greaterThan($chartEnd)) {
+            [$chartStart, $chartEnd] = [$chartEnd, $chartStart];
+        }
+
+        $chartStartStr = $chartStart->toDateString();
+        $chartEndStr = $chartEnd->toDateString();
+        $totalHariPeriode = (int) $chartStart->diffInDays($chartEnd) + 1;
+
         $cabangs = Asrama::where('status_aktif', true)
             ->when(! empty($filters['cabang_id']), fn ($q) => $q->where('id', $filters['cabang_id']))
             ->when(! empty($filters['daerah']), fn ($q) => $q->where('wilayah', $filters['daerah']))
             ->orderBy('nama_asrama')
             ->get();
 
+        $cabangIds = $cabangs->pluck('id')->all();
+
+        $kegiatanCountsByCabang = ! empty($cabangIds)
+            ? KegiatanHarian::query()
+                ->whereIn('asrama_id', $cabangIds)
+                ->whereBetween('tanggal_kegiatan', [$chartStartStr, $chartEndStr])
+                ->when(! empty($filters['kategori']), fn ($q) => $q->where('kategori', $filters['kategori']))
+                ->selectRaw('asrama_id, COUNT(*) as total')
+                ->groupBy('asrama_id')
+                ->pluck('total', 'asrama_id')
+            : collect();
+
+        // Hitung hari tidak mengirim berdasarkan minimal 1 kegiatan apa pun per hari pada rentang tanggal
+        $hariMengirimByCabang = ! empty($cabangIds)
+            ? KegiatanHarian::query()
+                ->whereIn('asrama_id', $cabangIds)
+                ->whereBetween('tanggal_kegiatan', [$chartStartStr, $chartEndStr])
+                ->selectRaw('asrama_id, COUNT(DISTINCT DATE(tanggal_kegiatan)) as hari_mengirim')
+                ->groupBy('asrama_id')
+                ->pluck('hari_mengirim', 'asrama_id')
+            : collect();
+
         $chartLabels = [];
         $chartKegiatan = [];
-        $chartKehadiran = [];
+        $chartTidakMengirim = [];
+        $chartHariMengirim = [];
 
         foreach ($cabangs as $c) {
-            $subQ = KegiatanHarian::where('asrama_id', $c->id);
-
-            if (! empty($filters['tanggal_mulai'])) {
-                $subQ->whereDate('tanggal_kegiatan', '>=', $filters['tanggal_mulai']);
-            }
-            if (! empty($filters['tanggal_selesai'])) {
-                $subQ->whereDate('tanggal_kegiatan', '<=', $filters['tanggal_selesai']);
-            }
-            if (! empty($filters['kategori'])) {
-                $subQ->where('kategori', $filters['kategori']);
-            }
+            $hariMengirim = min($totalHariPeriode, (int) ($hariMengirimByCabang[$c->id] ?? 0));
+            $hariTidakMengirim = max(0, $totalHariPeriode - $hariMengirim);
 
             $chartLabels[] = $c->nama_asrama;
-            $chartKegiatan[] = (clone $subQ)->count();
-            $chartKehadiran[] = (int) ((clone $subQ)->sum('jumlah_peserta') ?? 0);
+            $chartKegiatan[] = (int) ($kegiatanCountsByCabang[$c->id] ?? 0);
+            $chartTidakMengirim[] = $hariTidakMengirim;
+            $chartHariMengirim[] = $hariMengirim;
         }
+
+        $chartPeriodeLabel = $chartStartStr === $chartEndStr
+            ? $chartStart->copy()->locale('id')->translatedFormat('d M Y')
+            : $chartStart->copy()->locale('id')->translatedFormat('d M Y').' s/d '.$chartEnd->copy()->locale('id')->translatedFormat('d M Y');
 
         $kegiatans = $query->orderByDesc('tanggal_kegiatan')->latest('id')->paginate(10)->withQueryString();
 
@@ -645,9 +690,12 @@ class MonitoringService
             'kegiatans' => $kegiatans,
             'chart_labels' => $chartLabels,
             'chart_kegiatan' => $chartKegiatan,
-            'chart_kehadiran' => $chartKehadiran,
+            'chart_tidak_mengirim' => $chartTidakMengirim,
+            'chart_hari_mengirim' => $chartHariMengirim,
+            'chart_total_hari' => $totalHariPeriode,
+            'chart_periode_label' => $chartPeriodeLabel,
             'total_kegiatan_filter' => array_sum($chartKegiatan),
-            'total_kehadiran_filter' => array_sum($chartKehadiran),
+            'total_tidak_mengirim_filter' => array_sum($chartTidakMengirim),
         ];
     }
 
