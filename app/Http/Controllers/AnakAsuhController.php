@@ -114,25 +114,25 @@ class AnakAsuhController extends Controller
         $this->authorize('create', AnakAsuh::class);
 
         $validated = $request->validate([
-            'asrama_id' => ['required', 'integer', 'exists:asrama,id'],
+            'nama_lengkap' => ['required', 'string', 'max:255'],
             'tanggal_masuk' => ['required', 'date'],
+            'asrama_id' => ['nullable', 'integer', 'exists:asrama,id'],
         ], [
-            'asrama_id.required' => 'Asrama binaan wajib dipilih.',
-            'asrama_id.exists' => 'Asrama yang dipilih tidak valid atau belum terdaftar.',
+            'nama_lengkap.required' => 'Nama lengkap anak asuh wajib diisi.',
             'tanggal_masuk.required' => 'Tanggal masuk asrama wajib diisi.',
             'tanggal_masuk.date' => 'Format tanggal masuk asrama tidak valid.',
+            'asrama_id.exists' => 'Asrama yang dipilih tidak valid atau belum terdaftar.',
         ]);
 
         try {
-            $result = $generator->preview((int) $validated['asrama_id'], $validated['tanggal_masuk']);
+            $result = $generator->preview($validated['nama_lengkap'], $validated['tanggal_masuk']);
 
             return response()->json([
                 'success' => true,
                 'nomor_induk' => $result['nomor_induk'],
                 'nomor_urut' => $result['nomor_urut'],
                 'tahun' => $result['tahun'],
-                'yy' => $result['yy'],
-                'kode_asrama_digits' => $result['kode_asrama_digits'],
+                'inisial' => $result['inisial'],
                 'message' => 'Nomor induk berhasil dipratinjau.',
             ]);
         } catch (\Throwable $e) {
@@ -155,7 +155,7 @@ class AnakAsuhController extends Controller
 
         $anakAsuh = DB::transaction(function () use ($validated, $generator) {
             $nomorIndukData = $generator->generateForCreation(
-                (int) $validated['asrama_id'],
+                $validated['nama_lengkap'],
                 $validated['tanggal_masuk']
             );
 

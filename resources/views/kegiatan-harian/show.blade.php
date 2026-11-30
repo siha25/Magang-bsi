@@ -43,10 +43,6 @@
                 <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Deskripsi kegiatan</dt>
                 <dd class="mt-1.5 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $kegiatan->deskripsi ?: 'Tidak ada deskripsi.' }}</dd>
             </div>
-            <div class="sm:col-span-2">
-                <dt class="text-xs font-bold uppercase tracking-wider text-slate-500">Catatan tambahan</dt>
-                <dd class="mt-1.5 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $kegiatan->catatan_tambahan ?: 'Tidak ada catatan tambahan.' }}</dd>
-            </div>
             @php
                 $daftarFoto = $kegiatan->semua_foto;
             @endphp

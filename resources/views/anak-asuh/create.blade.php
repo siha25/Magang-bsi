@@ -66,7 +66,7 @@
                                name="nomor_induk" 
                                value="{{ old('nomor_induk') }}"
                                readonly
-                               placeholder="Terisi otomatis setelah nama &amp; asrama dipilih" 
+                               placeholder="Terisi otomatis setelah nama &amp; tanggal masuk diisi" 
                                class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-100 text-slate-700 border @error('nomor_induk') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror rounded-xl focus:outline-none cursor-not-allowed font-mono tracking-wide transition-all shadow-inner">
                         <div id="nomor_induk_spinner" class="hidden absolute right-3 top-1/2 -translate-y-1/2">
                             <svg class="animate-spin h-4 w-4 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -76,7 +76,7 @@
                         </div>
                     </div>
                     <p id="nomor_induk_hint" class="text-[11px] text-slate-400">
-                        Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded text-slate-600">YYAAANN</code> (contoh: <span class="font-mono text-emerald-700">2600101</span>). Dihitung otomatis tanpa tanda setrip.
+                        Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded text-slate-600">INISIAL-TAHUN-URUTAN</code> (contoh: <span class="font-mono text-emerald-700">MI-2026-006</span>). Dihitung otomatis berdasarkan inisial nama, tahun masuk, dan urutan global yang terus berlanjut.
                     </p>
                     <p id="nomor_induk_error" class="hidden text-xs text-rose-600 font-medium"></p>
                     @error('nomor_induk')
@@ -306,7 +306,16 @@ document.addEventListener('DOMContentLoaded', function () {
     let debounceTimer = null;
     let abortController = null;
 
-    const defaultHintHtml = 'Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded text-slate-600">YYAAANN</code> (contoh: <span class="font-mono text-emerald-700">2600101</span>). Dihitung otomatis tanpa tanda setrip.';
+    const defaultHintHtml = 'Format: <code class="font-mono bg-slate-100 px-1 py-0.5 rounded text-slate-600">INISIAL-TAHUN-URUTAN</code> (contoh: <span class="font-mono text-emerald-700">MI-2026-006</span>). Dihitung otomatis berdasarkan inisial nama, tahun masuk, dan urutan global yang terus berlanjut.';
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
 
     function setUiState(options) {
         const loading = options.loading ?? false;
@@ -336,7 +345,8 @@ document.addEventListener('DOMContentLoaded', function () {
             }
             nomorIndukBadge?.classList.remove('hidden');
             if (nomorIndukHint) {
-                nomorIndukHint.innerHTML = `Pratinjau aktif: <strong class="font-mono text-emerald-700">${preview.nomor_induk}</strong> (Tahun 20${preview.yy}, Asrama #${preview.kode_asrama_digits}, Urutan ke-${preview.nomor_urut})`;
+                const formattedUrut = String(preview.nomor_urut).padStart(3, '0');
+                nomorIndukHint.innerHTML = `Pratinjau aktif: <strong class="font-mono text-emerald-700">${escapeHtml(preview.nomor_induk)}</strong> (Inisial ${escapeHtml(preview.inisial)}, Tahun ${escapeHtml(preview.tahun)}, Urutan ke-${escapeHtml(formattedUrut)})`;
             }
         } else if (!loading && !error) {
             nomorIndukBadge?.classList.add('hidden');
@@ -351,8 +361,8 @@ document.addEventListener('DOMContentLoaded', function () {
         const asramaId = asramaSelect ? asramaSelect.value : '';
         const tanggalMasuk = tanggalMasukInput ? tanggalMasukInput.value : '';
 
-        // Syarat: Nama Lengkap sudah terisi DAN Asrama Binaan sudah dipilih DAN Tanggal Masuk Asrama ada
-        if (!nama || !asramaId || !tanggalMasuk) {
+        // Syarat: Nama Lengkap sudah terisi DAN Tanggal Masuk Asrama ada
+        if (!nama || !tanggalMasuk) {
             if (abortController) {
                 abortController.abort();
                 abortController = null;
@@ -373,8 +383,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         try {
             const url = new URL("{{ route('anak-asuh.preview-nomor-induk') }}", window.location.origin);
-            url.searchParams.set('asrama_id', asramaId);
+            url.searchParams.set('nama_lengkap', nama);
             url.searchParams.set('tanggal_masuk', tanggalMasuk);
+            if (asramaId) {
+                url.searchParams.set('asrama_id', asramaId);
+            }
 
             const res = await fetch(url.toString(), {
                 method: 'GET',
@@ -419,7 +432,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Eksekusi pratinjau pada pemuatan awal jika input sudah terisi
-    if (namaInput?.value.trim() && asramaSelect?.value && tanggalMasukInput?.value) {
+    if (namaInput?.value.trim() && tanggalMasukInput?.value) {
         fetchPreview();
     }
 });

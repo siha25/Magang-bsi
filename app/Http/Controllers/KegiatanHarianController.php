@@ -86,7 +86,6 @@ class KegiatanHarianController extends Controller
             'jam_selesai' => ['required', 'date_format:H:i', 'after:jam_mulai'],
             'deskripsi' => ['nullable', 'string'],
             'jumlah_peserta' => ['required', 'integer', 'min:0'],
-            'catatan_tambahan' => ['nullable', 'string'],
             'foto_dokumentasi' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
         ], [
             'jam_selesai.after' => 'Jam selesai tidak boleh lebih awal dari jam mulai.',

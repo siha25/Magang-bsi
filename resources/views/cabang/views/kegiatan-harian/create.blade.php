@@ -150,13 +150,6 @@
                     @error('deskripsi')<p class="text-xs text-rose-600 font-medium">{{ $message }}</p>@enderror
                 </div>
 
-                {{-- Catatan Tambahan --}}
-                <div class="sm:col-span-2 space-y-1.5">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Catatan tambahan</label>
-                    <textarea name="catatan_tambahan" rows="2" placeholder="Catatan kendala atau evaluasi jika ada..." class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border @error('catatan_tambahan') border-rose-400 @else border-slate-200 @enderror rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">{{ old('catatan_tambahan') }}</textarea>
-                    @error('catatan_tambahan')<p class="text-xs text-rose-600 font-medium">{{ $message }}</p>@enderror
-                </div>
-
                 {{-- Foto / Dokumentasi Kegiatan (Maksimal 5 Foto) --}}
                 <div class="sm:col-span-2 space-y-2">
                     <div class="flex items-center justify-between">

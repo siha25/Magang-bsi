@@ -827,7 +827,6 @@ document.addEventListener('DOMContentLoaded', function () {
                             </span>
                         </div>
                         ${item.deskripsi ? `<p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(item.deskripsi)}</p>` : ''}
-                        ${item.catatan_tambahan ? `<p class="text-[11px] text-slate-500 bg-white rounded-xl px-3 py-2 border border-slate-100"><strong>Catatan:</strong> ${escapeHtml(item.catatan_tambahan)}</p>` : ''}
                         ${photosHtml}
                     </div>
                 `;

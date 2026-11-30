@@ -19,11 +19,11 @@ class StoreAnakAsuhRequest extends FormRequest
     /**
      * Siapkan data sebelum divalidasi.
      * Field nomor_induk dibuat otomatis oleh server saat penyimpanan.
-     * Jika field kosong tetapi asrama dan tanggal masuk telah diisi, sediakan nilai sementara.
+     * Jika field kosong tetapi nama lengkap dan tanggal masuk telah diisi, sediakan nilai sementara.
      */
     protected function prepareForValidation(): void
     {
-        if (blank($this->input('nomor_induk')) && $this->filled('asrama_id') && $this->filled('tanggal_masuk')) {
+        if (blank($this->input('nomor_induk')) && $this->filled('nama_lengkap') && $this->filled('tanggal_masuk')) {
             $this->merge([
                 'nomor_induk' => 'AUTO-GENERATED',
             ]);

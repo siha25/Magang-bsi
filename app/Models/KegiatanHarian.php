@@ -21,7 +21,6 @@ class KegiatanHarian extends Model
         'jam_selesai',
         'deskripsi',
         'jumlah_peserta',
-        'catatan_tambahan',
         'foto_dokumentasi',
         'penginput_id',
     ];
@@ -109,19 +108,31 @@ class KegiatanHarian extends Model
 
     public function getFotoUrlAttribute(): ?string
     {
-        if (blank($this->foto_dokumentasi)) {
-            return null;
+        if (filled($this->foto_dokumentasi)) {
+            if (str_starts_with((string) $this->foto_dokumentasi, 'http://') || str_starts_with((string) $this->foto_dokumentasi, 'https://')) {
+                return $this->foto_dokumentasi;
+            }
+
+            if (! empty($this->id)) {
+                return route('kegiatan-harian.legacy-foto', ['id' => $this->id]);
+            }
+
+            return '/storage/'.ltrim((string) $this->foto_dokumentasi, '/');
         }
 
-        if (str_starts_with((string) $this->foto_dokumentasi, 'http://') || str_starts_with((string) $this->foto_dokumentasi, 'https://')) {
-            return $this->foto_dokumentasi;
+        if ($this->relationLoaded('dokumentasi') && $this->dokumentasi->isNotEmpty()) {
+            return $this->dokumentasi->first()?->url;
         }
 
         if (! empty($this->id)) {
-            return route('kegiatan-harian.legacy-foto', ['id' => $this->id]);
+            try {
+                return $this->dokumentasi()->first()?->url;
+            } catch (\Throwable) {
+                return null;
+            }
         }
 
-        return '/storage/'.ltrim((string) $this->foto_dokumentasi, '/');
+        return null;
     }
 
     public function getSemuaFotoAttribute(): array

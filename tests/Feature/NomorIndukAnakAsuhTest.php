@@ -36,6 +36,7 @@ class NomorIndukAnakAsuhTest extends TestCase
     {
         // 1. Guest tidak diizinkan
         $this->getJson(route('anak-asuh.preview-nomor-induk', [
+            'nama_lengkap' => 'Muhammad Ilham',
             'asrama_id' => $this->asrama->id,
             'tanggal_masuk' => '2026-01-15',
         ]))->assertUnauthorized();
@@ -49,6 +50,7 @@ class NomorIndukAnakAsuhTest extends TestCase
 
         $this->actingAs($adminCabang)
             ->getJson(route('anak-asuh.preview-nomor-induk', [
+                'nama_lengkap' => 'Muhammad Ilham',
                 'asrama_id' => $this->asrama->id,
                 'tanggal_masuk' => '2026-01-15',
             ]))->assertForbidden();
@@ -56,6 +58,7 @@ class NomorIndukAnakAsuhTest extends TestCase
         // 3. Admin Pusat diizinkan (200)
         $this->actingAs($this->adminPusat)
             ->getJson(route('anak-asuh.preview-nomor-induk', [
+                'nama_lengkap' => 'Muhammad Ilham',
                 'asrama_id' => $this->asrama->id,
                 'tanggal_masuk' => '2026-01-15',
             ]))->assertOk();
@@ -68,10 +71,11 @@ class NomorIndukAnakAsuhTest extends TestCase
         // Tanpa parameter
         $this->getJson(route('anak-asuh.preview-nomor-induk'))
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['asrama_id', 'tanggal_masuk']);
+            ->assertJsonValidationErrors(['nama_lengkap', 'tanggal_masuk']);
 
         // Asrama tidak ada
         $this->getJson(route('anak-asuh.preview-nomor-induk', [
+            'nama_lengkap' => 'Muhammad Ilham',
             'asrama_id' => 9999999,
             'tanggal_masuk' => '2026-01-15',
         ]))->assertStatus(422)
@@ -82,117 +86,128 @@ class NomorIndukAnakAsuhTest extends TestCase
     {
         $this->actingAs($this->adminPusat);
 
+        $expectedUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+        $expectedInduk = sprintf('SU-2099-%03d', $expectedUrut);
+
         $response = $this->getJson(route('anak-asuh.preview-nomor-induk', [
+            'nama_lengkap' => 'Santri Uji',
             'asrama_id' => $this->asrama->id,
-            'tanggal_masuk' => '2026-05-10',
+            'tanggal_masuk' => '2099-05-10',
         ]));
 
         $response->assertOk()
             ->assertJson([
                 'success' => true,
-                'nomor_induk' => '2688801',
-                'nomor_urut' => 1,
-                'tahun' => 2026,
-                'yy' => '26',
-                'kode_asrama_digits' => '888',
+                'nomor_induk' => $expectedInduk,
+                'nomor_urut' => $expectedUrut,
+                'tahun' => 2099,
+                'inisial' => 'SU',
             ]);
     }
 
-    public function test_store_generates_sequential_nomor_induk_and_resets_per_year(): void
+    public function test_store_generates_sequential_nomor_induk_continuing_across_years_and_asrama(): void
     {
         $this->actingAs($this->adminPusat);
 
-        // Anak ke-1 di tahun 2026
+        $baseUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+
+        $asramaLain = Asrama::forceCreate([
+            'nama_asrama' => 'Asrama Uji Lain',
+            'kode_asrama' => 'ASR-889',
+            'status_aktif' => true,
+        ]);
+
+        // Anak ke-1 di tahun 2098
         $res1 = $this->post(route('anak-asuh.store'), [
             'asrama_id' => $this->asrama->id,
             'nama_lengkap' => 'Santri Satu',
             'jenis_kelamin' => 'L',
             'jenjang_pendidikan' => 'SD',
-            'tanggal_masuk' => '2026-02-01',
+            'tanggal_masuk' => '2098-02-01',
             'status_aktif' => '1',
         ]);
         $res1->assertRedirect(route('anak-asuh.index'));
 
         $child1 = AnakAsuh::where('nama_lengkap', 'Santri Satu')->firstOrFail();
-        $this->assertSame('2688801', $child1->nomor_induk);
-        $this->assertSame(1, $child1->nomor_urut);
+        $this->assertSame(sprintf('SS-2098-%03d', $baseUrut), $child1->nomor_induk);
 
-        // Anak ke-2 di tahun 2026 pada asrama yang sama -> urutan 02
+        // Anak ke-2 di tahun 2098 pada asrama berbeda -> urutan global berlanjut
         $res2 = $this->post(route('anak-asuh.store'), [
-            'asrama_id' => $this->asrama->id,
+            'asrama_id' => $asramaLain->id,
             'nama_lengkap' => 'Santri Dua',
             'jenis_kelamin' => 'P',
             'jenjang_pendidikan' => 'SMP',
-            'tanggal_masuk' => '2026-03-01',
+            'tanggal_masuk' => '2098-03-01',
             'status_aktif' => '1',
         ]);
         $res2->assertRedirect(route('anak-asuh.index'));
 
         $child2 = AnakAsuh::where('nama_lengkap', 'Santri Dua')->firstOrFail();
-        $this->assertSame('2688802', $child2->nomor_induk);
-        $this->assertSame(2, $child2->nomor_urut);
+        $this->assertSame(sprintf('SD-2098-%03d', $baseUrut + 1), $child2->nomor_induk);
 
-        // Anak ke-3 di tahun 2027 pada asrama yang sama -> reset urutan ke 01 dengan prefix 27
+        // Anak ke-3 di tahun berbeda (2099) -> urutan TIDAK reset, terus berlanjut
         $res3 = $this->post(route('anak-asuh.store'), [
             'asrama_id' => $this->asrama->id,
-            'nama_lengkap' => 'Santri Tiga 2027',
+            'nama_lengkap' => 'Santri Tiga',
             'jenis_kelamin' => 'L',
             'jenjang_pendidikan' => 'SMA',
-            'tanggal_masuk' => '2027-01-10',
+            'tanggal_masuk' => '2099-01-10',
             'status_aktif' => '1',
         ]);
         $res3->assertRedirect(route('anak-asuh.index'));
 
-        $child3 = AnakAsuh::where('nama_lengkap', 'Santri Tiga 2027')->firstOrFail();
-        $this->assertSame('2788801', $child3->nomor_induk);
-        $this->assertSame(1, $child3->nomor_urut);
+        $child3 = AnakAsuh::where('nama_lengkap', 'Santri Tiga')->firstOrFail();
+        $this->assertSame(sprintf('ST-2099-%03d', $baseUrut + 2), $child3->nomor_induk);
     }
 
     public function test_store_uses_max_plus_one_not_count_when_record_deleted(): void
     {
         $this->actingAs($this->adminPusat);
 
-        // Buat anak 1 (01)
+        $baseUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+
+        // Buat anak 1
         $this->post(route('anak-asuh.store'), [
             'asrama_id' => $this->asrama->id,
-            'nama_lengkap' => 'Anak Urut 1',
+            'nama_lengkap' => 'Anak Satu',
             'jenis_kelamin' => 'L',
             'jenjang_pendidikan' => 'SD',
-            'tanggal_masuk' => '2026-06-01',
+            'tanggal_masuk' => '2097-06-01',
         ]);
 
-        // Buat anak 2 (02)
+        // Buat anak 2
         $this->post(route('anak-asuh.store'), [
             'asrama_id' => $this->asrama->id,
-            'nama_lengkap' => 'Anak Urut 2',
+            'nama_lengkap' => 'Anak Dua',
             'jenis_kelamin' => 'P',
             'jenjang_pendidikan' => 'SD',
-            'tanggal_masuk' => '2026-06-02',
+            'tanggal_masuk' => '2097-06-02',
         ]);
 
-        $child1 = AnakAsuh::where('nama_lengkap', 'Anak Urut 1')->firstOrFail();
-        $this->assertSame('2688801', $child1->nomor_induk);
+        $child1 = AnakAsuh::where('nama_lengkap', 'Anak Satu')->firstOrFail();
+        $this->assertSame(sprintf('AS-2097-%03d', $baseUrut), $child1->nomor_induk);
 
         // Hapus anak 1
         $child1->delete();
 
-        // Buat anak 3: jika menggunakan count(), anak 3 akan dapat 02 (bentrok!). Dengan MAX() + 1, anak 3 wajib dapat 03!
+        // Buat anak 3: dengan MAX() + 1, wajib meneruskan setelah anak 2
         $this->post(route('anak-asuh.store'), [
             'asrama_id' => $this->asrama->id,
-            'nama_lengkap' => 'Anak Urut 3',
+            'nama_lengkap' => 'Anak Tiga',
             'jenis_kelamin' => 'L',
             'jenjang_pendidikan' => 'SD',
-            'tanggal_masuk' => '2026-06-03',
+            'tanggal_masuk' => '2097-06-03',
         ]);
 
-        $child3 = AnakAsuh::where('nama_lengkap', 'Anak Urut 3')->firstOrFail();
-        $this->assertSame('2688803', $child3->nomor_induk);
-        $this->assertSame(3, $child3->nomor_urut);
+        $child3 = AnakAsuh::where('nama_lengkap', 'Anak Tiga')->firstOrFail();
+        $this->assertSame(sprintf('AT-2097-%03d', $baseUrut + 2), $child3->nomor_induk);
     }
 
     public function test_server_ignores_client_supplied_nomor_induk(): void
     {
         $this->actingAs($this->adminPusat);
+
+        $baseUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
 
         // Klien mengirim nomor induk manipulatif
         $this->post(route('anak-asuh.store'), [
@@ -201,11 +216,11 @@ class NomorIndukAnakAsuhTest extends TestCase
             'nama_lengkap' => 'Anak Manipulasi',
             'jenis_kelamin' => 'L',
             'jenjang_pendidikan' => 'SD',
-            'tanggal_masuk' => '2026-08-01',
+            'tanggal_masuk' => '2096-08-01',
         ]);
 
         $child = AnakAsuh::where('nama_lengkap', 'Anak Manipulasi')->firstOrFail();
-        $this->assertSame('2688801', $child->nomor_induk);
+        $this->assertSame(sprintf('AM-2096-%03d', $baseUrut), $child->nomor_induk);
         $this->assertNotSame('FAKE-999-TAMPERED', $child->nomor_induk);
     }
 
@@ -270,16 +285,20 @@ class NomorIndukAnakAsuhTest extends TestCase
             'asrama_id' => $this->asrama->id,
         ]);
 
-        $child = AnakAsuh::create([
+        $payload = [
             'asrama_id' => $this->asrama->id,
-            'nomor_induk' => '2688899',
-            'nomor_urut' => 99,
+            'nomor_induk' => 'SC-2026-099',
             'nama_lengkap' => 'Santri Cabang',
             'jenis_kelamin' => 'L',
             'jenjang_pendidikan' => 'SMP',
             'tanggal_masuk' => '2026-01-01',
             'status_aktif' => true,
-        ]);
+        ];
+        if (\Illuminate\Support\Facades\Schema::hasColumn('anak_asuh', 'nomor_urut')) {
+            $payload['nomor_urut'] = 99;
+        }
+
+        $child = AnakAsuh::create($payload);
 
         $this->actingAs($adminCabang)
             ->delete(route('anak-asuh.destroy', $child))

@@ -88,17 +88,20 @@
                             </td>
                             <td class="px-4 py-3 text-xs whitespace-nowrap">
                                 <span class="font-bold text-slate-900 block">{{ $kegiatan->nama_kegiatan }}</span>
-                                @if($kegiatan->catatan_tambahan)
-                                    <span class="text-[11px] text-slate-400 block font-normal">{{ $kegiatan->catatan_tambahan }}</span>
-                                @endif
                             </td>
                             <td class="px-4 py-3 text-center whitespace-nowrap">
-                                @if($kegiatan->foto_url)
+                                @php
+                                    $daftarFoto = $kegiatan->semua_foto;
+                                @endphp
+                                @if(count($daftarFoto) > 0)
                                     <button type="button"
-                                            onclick="openLightbox('{{ $kegiatan->foto_url }}', '{{ addslashes($kegiatan->nama_kegiatan) }}', '{{ $kegiatan->tanggal_kegiatan?->format('d/m/Y') }}')"
+                                            onclick="openKegiatanLightbox(this)"
+                                            data-fotos="{{ json_encode($daftarFoto) }}"
+                                            data-title="{{ $kegiatan->nama_kegiatan }}"
+                                            data-subtitle="{{ $kegiatan->tanggal_kegiatan?->format('d/m/Y') ?? '' }}"
                                             class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100/90 border border-emerald-300 text-emerald-800 text-xs font-medium transition-all shadow-2xs hover:shadow-xs cursor-pointer group">
-                                        <img src="{{ $kegiatan->foto_url }}" alt="Dokumentasi" class="w-6 h-6 rounded-md object-cover border border-emerald-300 shrink-0 group-hover:scale-105 transition-transform">
-                                        <span class="font-semibold text-emerald-800">Lihat Foto</span>
+                                        <img src="{{ $daftarFoto[0]['url'] }}" alt="Dokumentasi" class="w-6 h-6 rounded-md object-cover border border-emerald-300 shrink-0 group-hover:scale-105 transition-transform" onerror="this.style.display='none'">
+                                        <span class="font-semibold text-emerald-800">{{ count($daftarFoto) > 1 ? 'Lihat (' . count($daftarFoto) . ' Foto)' : 'Lihat Foto' }}</span>
                                     </button>
                                 @else
                                     <span class="text-xs text-slate-300 font-medium">-</span>
@@ -151,8 +154,15 @@
         </div>
 
         {{-- Preview Gambar --}}
-        <div class="p-6 bg-slate-900/5 flex items-center justify-center max-h-[70vh] overflow-hidden">
+        <div class="relative p-6 bg-slate-900/5 flex items-center justify-center max-h-[70vh] overflow-hidden">
+            <button type="button" id="lightbox-prev-btn" onclick="prevLightboxImage()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition-all cursor-pointer disabled:opacity-40" aria-label="Foto sebelumnya">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+            </button>
             <img id="lightbox-img" src="" alt="Dokumentasi Full" class="max-h-[65vh] w-auto max-w-full rounded-2xl object-contain shadow-lg">
+            <button type="button" id="lightbox-next-btn" onclick="nextLightboxImage()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-md flex items-center justify-center transition-all cursor-pointer disabled:opacity-40" aria-label="Foto berikutnya">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <span id="lightbox-counter" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-900/75 text-white text-[11px] font-semibold"></span>
         </div>
 
         {{-- Footer Modal dengan Tombol Kembali & Download --}}
@@ -174,20 +184,47 @@
 </div>
 
 <script>
+    window._lightboxItems = [];
+    window._lightboxIndex = 0;
+    window._lightboxDate = '';
+
+    function openKegiatanLightbox(btn) {
+        let fotos = [];
+        try {
+            fotos = JSON.parse(btn.dataset.fotos || '[]');
+        } catch (e) {
+            fotos = [];
+        }
+        if (!fotos.length) return;
+
+        window._lightboxItems = fotos;
+        window._lightboxIndex = 0;
+        window._lightboxDate = btn.dataset.subtitle || '';
+
+        const titleEl = document.getElementById('lightbox-title');
+        if (titleEl) titleEl.textContent = btn.dataset.title || 'Dokumentasi Kegiatan';
+
+        updateLightboxGallery();
+        showLightboxModal();
+    }
+
     function openLightbox(imageUrl, title, subtitle) {
+        if (!imageUrl) return;
+        window._lightboxItems = [{ url: imageUrl, nama: 'Dokumentasi Kegiatan' }];
+        window._lightboxIndex = 0;
+        window._lightboxDate = subtitle || '';
+
+        const titleEl = document.getElementById('lightbox-title');
+        if (titleEl) titleEl.textContent = title || 'Dokumentasi Kegiatan';
+
+        updateLightboxGallery();
+        showLightboxModal();
+    }
+
+    function showLightboxModal() {
         const modal = document.getElementById('lightbox-modal');
         const card = document.getElementById('lightbox-card');
-        const img = document.getElementById('lightbox-img');
-        const titleEl = document.getElementById('lightbox-title');
-        const subtitleEl = document.getElementById('lightbox-subtitle');
-        const downloadEl = document.getElementById('lightbox-download');
-
-        if (!modal || !img) return;
-
-        img.src = imageUrl;
-        if (downloadEl) downloadEl.href = imageUrl;
-        if (titleEl) titleEl.textContent = title || 'Dokumentasi Kegiatan';
-        if (subtitleEl) subtitleEl.textContent = subtitle ? ('Tanggal: ' + subtitle) : '';
+        if (!modal) return;
 
         modal.classList.remove('hidden');
         setTimeout(() => {
@@ -197,6 +234,66 @@
                 card.classList.add('scale-100');
             }
         }, 10);
+    }
+
+    function updateLightboxGallery() {
+        const items = window._lightboxItems || [];
+        if (!items.length) return;
+
+        if (window._lightboxIndex < 0) window._lightboxIndex = 0;
+        if (window._lightboxIndex >= items.length) window._lightboxIndex = items.length - 1;
+
+        const current = items[window._lightboxIndex];
+        const img = document.getElementById('lightbox-img');
+        const subtitleEl = document.getElementById('lightbox-subtitle');
+        const counterEl = document.getElementById('lightbox-counter');
+        const downloadEl = document.getElementById('lightbox-download');
+        const prevBtn = document.getElementById('lightbox-prev-btn');
+        const nextBtn = document.getElementById('lightbox-next-btn');
+
+        if (img) {
+            img.src = current.url;
+            img.alt = current.nama || 'Dokumentasi Full';
+        }
+        if (downloadEl) downloadEl.href = current.url;
+
+        const parts = [];
+        if (window._lightboxDate) parts.push('Tanggal: ' + window._lightboxDate);
+        if (current.nama && items.length > 1) parts.push(current.nama + (current.ukuran ? ' (' + current.ukuran + ')' : ''));
+        if (subtitleEl) subtitleEl.textContent = parts.join(' • ');
+
+        if (items.length <= 1) {
+            if (counterEl) counterEl.classList.add('hidden');
+            if (prevBtn) prevBtn.classList.add('hidden');
+            if (nextBtn) nextBtn.classList.add('hidden');
+        } else {
+            if (counterEl) {
+                counterEl.textContent = (window._lightboxIndex + 1) + ' / ' + items.length;
+                counterEl.classList.remove('hidden');
+            }
+            if (prevBtn) {
+                prevBtn.classList.remove('hidden');
+                prevBtn.disabled = (window._lightboxIndex === 0);
+            }
+            if (nextBtn) {
+                nextBtn.classList.remove('hidden');
+                nextBtn.disabled = (window._lightboxIndex === items.length - 1);
+            }
+        }
+    }
+
+    function prevLightboxImage() {
+        if (window._lightboxIndex > 0) {
+            window._lightboxIndex--;
+            updateLightboxGallery();
+        }
+    }
+
+    function nextLightboxImage() {
+        if (window._lightboxIndex < (window._lightboxItems || []).length - 1) {
+            window._lightboxIndex++;
+            updateLightboxGallery();
+        }
     }
 
     function closeLightbox() {
@@ -217,8 +314,14 @@
     }
 
     document.addEventListener('keydown', function(e) {
+        const modal = document.getElementById('lightbox-modal');
+        if (!modal || modal.classList.contains('hidden')) return;
         if (e.key === 'Escape') {
             closeLightbox();
+        } else if (e.key === 'ArrowLeft') {
+            prevLightboxImage();
+        } else if (e.key === 'ArrowRight') {
+            nextLightboxImage();
         }
     });
 </script>

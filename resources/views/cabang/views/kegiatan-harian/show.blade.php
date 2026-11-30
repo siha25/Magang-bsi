@@ -60,15 +60,6 @@
             </div>
         </div>
 
-        @if($kegiatan->catatan_tambahan)
-            <div>
-                <span class="text-slate-400 block uppercase font-bold text-[10px] mb-1">Catatan Tambahan</span>
-                <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/60 text-xs sm:text-sm text-amber-900 leading-relaxed whitespace-pre-line">
-                    {{ $kegiatan->catatan_tambahan }}
-                </div>
-            </div>
-        @endif
-
         {{-- Foto Dokumentasi Kegiatan (Maksimal 5 Foto) --}}
         <div>
             @php

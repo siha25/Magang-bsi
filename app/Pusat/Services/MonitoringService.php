@@ -483,7 +483,6 @@ class MonitoringService
                 'jam_selesai' => $keg->jam_selesai_format,
                 'jumlah_peserta' => (int) $keg->jumlah_peserta,
                 'deskripsi' => $keg->deskripsi,
-                'catatan_tambahan' => $keg->catatan_tambahan,
                 'penginput' => $keg->penginput?->name ?? 'Staff Cabang',
                 'fotos' => $keg->semua_foto,
             ];

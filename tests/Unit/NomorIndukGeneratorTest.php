@@ -17,19 +17,20 @@ class NomorIndukGeneratorTest extends TestCase
         $this->generator = new NomorIndukGenerator;
     }
 
-    public function test_extract_kode_asrama_digits(): void
+    public function test_extract_inisial_nama(): void
     {
-        $this->assertSame('001', $this->generator->extractKodeAsramaDigits('ASR-001'));
-        $this->assertSame('002', $this->generator->extractKodeAsramaDigits('ASR-2'));
-        $this->assertSame('015', $this->generator->extractKodeAsramaDigits('ASR-015'));
-        $this->assertSame('120', $this->generator->extractKodeAsramaDigits('ASR-120'));
-        $this->assertSame('007', $this->generator->extractKodeAsramaDigits('7'));
+        $this->assertSame('MI', $this->generator->extractInisialNama('Muhammad Ilham'));
+        $this->assertSame('MH', $this->generator->extractInisialNama('Muhammad Helmi Basyar'));
+        $this->assertSame('AN', $this->generator->extractInisialNama('Adhyastha Naufal'));
+        $this->assertSame('DB', $this->generator->extractInisialNama('Dimas Bilan Alfarizi'));
+        $this->assertSame('AB', $this->generator->extractInisialNama('Abid'));
+        $this->assertSame('AA', $this->generator->extractInisialNama('A'));
     }
 
-    public function test_extract_kode_asrama_digits_throws_exception_on_invalid_input(): void
+    public function test_extract_inisial_nama_throws_exception_on_invalid_input(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->generator->extractKodeAsramaDigits('ASR-NONE');
+        $this->generator->extractInisialNama('12345---');
     }
 
     public function test_extract_tahun_masuk(): void
@@ -49,19 +50,18 @@ class NomorIndukGeneratorTest extends TestCase
         $this->generator->extractTahunMasuk(null);
     }
 
-    public function test_format_nomor_induk_standard_two_digits(): void
+    public function test_format_nomor_induk_standard_three_digits(): void
     {
-        $this->assertSame('2600101', $this->generator->formatNomorInduk('26', '001', 1));
-        $this->assertSame('2600102', $this->generator->formatNomorInduk('26', '001', 2));
-        $this->assertSame('2600109', $this->generator->formatNomorInduk('26', '001', 9));
-        $this->assertSame('2600110', $this->generator->formatNomorInduk('26', '001', 10));
-        $this->assertSame('2600199', $this->generator->formatNomorInduk('26', '001', 99));
+        $this->assertSame('AB-2026-001', $this->generator->formatNomorInduk('AB', 2026, 1));
+        $this->assertSame('MH-2026-002', $this->generator->formatNomorInduk('mh', 2026, 2));
+        $this->assertSame('MI-2023-009', $this->generator->formatNomorInduk('MI', 2023, 9));
+        $this->assertSame('MI-2026-010', $this->generator->formatNomorInduk('MI', 2026, 10));
+        $this->assertSame('MI-2026-999', $this->generator->formatNomorInduk('MI', 2026, 999));
     }
 
-    public function test_format_nomor_induk_widens_cleanly_when_exceeding_99(): void
+    public function test_format_nomor_induk_widens_cleanly_when_exceeding_999(): void
     {
-        $this->assertSame('26001100', $this->generator->formatNomorInduk('26', '001', 100));
-        $this->assertSame('26001150', $this->generator->formatNomorInduk('26', '001', 150));
-        $this->assertSame('260011000', $this->generator->formatNomorInduk('26', '001', 1000));
+        $this->assertSame('MI-2026-1000', $this->generator->formatNomorInduk('MI', 2026, 1000));
+        $this->assertSame('MI-2026-1500', $this->generator->formatNomorInduk('MI', 2026, 1500));
     }
 }
