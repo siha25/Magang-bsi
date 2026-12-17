@@ -18,6 +18,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DokumentasiKegiatanController;
 use App\Http\Controllers\EvaluasiDiniyahController;
 use App\Http\Controllers\KegiatanHarianController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\UserController;
 use App\Pusat\Controllers\DashboardController as PusatDashboardController;
 use App\Pusat\Controllers\EvaluasiDiniyahController as PusatEvaluasiDiniyahController;
@@ -31,6 +32,9 @@ use App\Pusat\Controllers\PengaturanController as PusatPengaturanController;
 use App\Pusat\Controllers\ProfilController as PusatProfilController;
 use App\Pusat\Controllers\ReviewHafalanController as PusatReviewHafalanController;
 use Illuminate\Support\Facades\Route;
+
+// Halaman Awal Publik (Landing Page)
+Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 // Rute Autentikasi Pengurus
 Route::middleware('guest')->group(function () {
@@ -53,9 +57,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 // Rute Operasional Sistem (Wajib Login & Akun Aktif)
 Route::middleware(['auth', 'active'])->group(function () {
 
-    // Rute Root & Dashboard Umum
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/dashboard', [DashboardController::class, 'index'])->middleware('role:admin_pusat,admin_cabang,pimpinan_pusat');
+    // Rute Dashboard Umum
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard')
+        ->middleware('role:admin_pusat,admin_cabang,pimpinan_pusat');
 
     // =========================================================================
     // MODUL PENGURUS CABANG (Operasional Input Data Cabang Sendiri)
