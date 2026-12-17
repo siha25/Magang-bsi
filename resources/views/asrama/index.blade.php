@@ -106,7 +106,7 @@
             <form method="GET" action="{{ route('asrama.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 
                 {{-- Input Pencarian --}}
-                <div class="sm:col-span-6 relative">
+                <div class="sm:col-span-12 lg:col-span-5 relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -116,13 +116,14 @@
                            name="cari" 
                            value="{{ $cari }}"
                            placeholder="Cari kode asrama, nama asrama, atau penanggung jawab..." 
-                           class="w-full pl-10 pr-4 py-2 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
+                           class="w-full h-10 pl-10 pr-4 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
                 </div>
 
                 {{-- Filter Status --}}
-                <div class="sm:col-span-3">
-                    <select name="status" 
-                            class="w-full px-3 py-2 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
+                <div class="sm:col-span-4 lg:col-span-2">
+                    <select name="status"
+                            onchange="this.form.submit()"
+                            class="w-full h-10 px-3 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
                         <option value="">Semua Status</option>
                         <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
                         <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Hanya Nonaktif</option>
@@ -130,27 +131,29 @@
                 </div>
 
                 {{-- Filter Wilayah --}}
-                <div class="sm:col-span-3 flex items-center gap-2">
-                    <select name="wilayah" 
-                            class="w-full px-3 py-2 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
+                <div class="sm:col-span-4 lg:col-span-3">
+                    <select name="wilayah"
+                            onchange="this.form.submit()"
+                            class="w-full h-10 px-3 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
                         <option value="">Semua Wilayah</option>
                         @foreach($wilayahOptions as $opt)
                             <option value="{{ $opt }}" {{ $wilayah === $opt ? 'selected' : '' }}>{{ $opt }}</option>
                         @endforeach
                     </select>
+                </div>
 
+                {{-- Tombol Terapkan & Reset --}}
+                <div class="sm:col-span-4 lg:col-span-2 flex items-center gap-2">
                     <button type="submit" 
-                            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition-colors shadow-xs">
+                            class="flex-1 h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shadow-xs cursor-pointer">
                         Terapkan
                     </button>
 
                     @if($cari !== '' || $status !== '' || $wilayah !== '')
                         <a href="{{ route('asrama.index') }}" 
-                           class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                           title="Hapus Filter">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
+                           class="h-10 inline-flex items-center justify-center px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition-colors shrink-0"
+                           title="Reset Filter">
+                            &times;
                         </a>
                     @endif
                 </div>

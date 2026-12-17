@@ -108,13 +108,13 @@
                     <span>{{ __("Hafalan Al-Qur'an") }}</span>
                 </a>
 
-                {{-- Hafalan Hadist --}}
+                {{-- Hafalan Hadis --}}
                 <a href="{{ route('cabang.hafalan-hadist.index') }}" 
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all group {{ request()->routeIs('cabang.hafalan-hadist.*') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
                     <svg class="w-5 h-5 {{ request()->routeIs('cabang.hafalan-hadist.*') ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600' }} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <span>Hafalan Hadist</span>
+                    <span>{{ __('Hafalan Hadis') }}</span>
                 </a>
 
                 {{-- Pengetahuan Diniyah --}}

@@ -22,11 +22,11 @@
         </div>
 
         @if(auth()->user()?->can('create', \App\Models\AnakAsuh::class))
-        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             @can('export', \App\Models\AnakAsuh::class)
             <a href="{{ route('anak-asuh.export', request()->query()) }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 <span>Unduh CSV (Excel)</span>
@@ -34,8 +34,8 @@
             @endcan
 
             <a href="{{ route('anak-asuh.create') }}" 
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Tambah Anak Asuh</span>
@@ -123,93 +123,94 @@
         {{-- Formulir Filter & Pencarian Responsif --}}
         <div class="p-4 sm:p-5 border-b border-slate-100 bg-gradient-to-r from-emerald-50/30 via-white to-white">
             <form method="GET" action="{{ route('anak-asuh.index') }}" 
-                  class="flex flex-col lg:flex-row lg:items-center gap-3">
+                  class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
                 
-                {{-- 1. Input Pencarian (Fleksibel melebar) --}}
-                <div class="flex-1 min-w-[220px]">
-                    <div class="relative w-full">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                            </svg>
-                        </div>
-                        <input type="text" 
-                               name="cari" 
-                               value="{{ $cari }}" 
-                               placeholder="Cari nomor induk atau nama..." 
-                               class="w-full h-11 pl-10 pr-4 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
+                {{-- 1. Input Pencarian --}}
+                <div class="sm:col-span-2 lg:col-span-4 relative">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
                     </div>
+                    <input type="text" 
+                           name="cari" 
+                           value="{{ $cari }}" 
+                           placeholder="Cari nomor induk atau nama..." 
+                           class="w-full h-11 pl-10 pr-4 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 placeholder-slate-400 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all">
                 </div>
 
-                {{-- Kumpulan Dropdown Filter & Aksi (Responsif: 2 kolom di mobile/tablet, 1 baris di desktop) --}}
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:flex xl:items-center gap-2.5 sm:gap-3">
-                    {{-- 2. Filter Asrama --}}
-                    <div class="min-w-[170px]">
-                        <select name="asrama_id" 
-                                class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer truncate">
+                {{-- 2. Filter Asrama --}}
+                <div class="lg:col-span-2">
+                    <select name="asrama_id"
+                            onchange="this.form.submit()"
+                            class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer truncate">
+                        @if(!auth()->user()?->isAdminCabang())
                             <option value="" {{ empty($asramaId) ? 'selected' : '' }}>Semua Asrama</option>
-                            @foreach($asramas as $asramaOption)
-                                <option value="{{ $asramaOption->id }}" {{ (string)$asramaId === (string)$asramaOption->id ? 'selected' : '' }}>
-                                    {{ $asramaOption->nama_asrama }} ({{ $asramaOption->kode_asrama }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-
-                    {{-- 3. Filter Jenjang --}}
-                    <div class="min-w-[140px]">
-                        <select name="jenjang" 
-                                class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                            <option value="" {{ empty($jenjang) ? 'selected' : '' }}>Semua Jenjang</option>
-                            <option value="SD" {{ $jenjang === 'SD' ? 'selected' : '' }}>SD / MI</option>
-                            <option value="SMP" {{ $jenjang === 'SMP' ? 'selected' : '' }}>SMP / MTs</option>
-                            <option value="SMA" {{ $jenjang === 'SMA' ? 'selected' : '' }}>SMA / MA</option>
-                        </select>
-                    </div>
-
-                    {{-- 4. Filter Status Anak --}}
-                    <div class="min-w-[145px]">
-                        <select name="status_anak"
-                                class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                            <option value="" {{ empty($statusAnak) ? 'selected' : '' }}>Semua Status</option>
-                            <option value="Yatim" {{ ($statusAnak ?? '') === 'Yatim' ? 'selected' : '' }}>Yatim</option>
-                            <option value="Piatu" {{ ($statusAnak ?? '') === 'Piatu' ? 'selected' : '' }}>Piatu</option>
-                            <option value="Dhuafa" {{ ($statusAnak ?? '') === 'Dhuafa' ? 'selected' : '' }}>Dhuafa</option>
-                        </select>
-                    </div>
-
-                    {{-- 5. Filter Keaktifan --}}
-                    <div class="min-w-[135px]">
-                        <select name="status" 
-                                class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                            <option value="" {{ empty($status) ? 'selected' : '' }}>Semua Keaktifan</option>
-                            <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
-                            <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Hanya Nonaktif</option>
-                        </select>
-                    </div>
-
-                    {{-- 6. Tombol Aksi: Terapkan & Reset (Bersebelahan rapi) --}}
-                    <div class="sm:col-span-2 md:col-span-3 xl:col-auto flex items-center gap-2">
-                        <button type="submit" 
-                                class="flex-1 xl:flex-none h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all whitespace-nowrap cursor-pointer"
-                                title="Terapkan Pencarian & Filter">
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                            </svg>
-                            <span>Terapkan</span>
-                        </button>
-
-                        @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '' || ($statusAnak ?? '') !== '')
-                        <a href="{{ route('anak-asuh.index') }}" 
-                           class="h-11 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
-                           title="Reset Seluruh Filter">
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                            <span>Reset</span>
-                        </a>
                         @endif
-                    </div>
+                        @foreach($asramas as $asramaOption)
+                            <option value="{{ $asramaOption->id }}" {{ (string)$asramaId === (string)$asramaOption->id ? 'selected' : '' }}>
+                                {{ $asramaOption->nama_asrama }} ({{ $asramaOption->kode_asrama }})
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- 3. Filter Jenjang --}}
+                <div class="lg:col-span-2">
+                    <select name="jenjang"
+                            onchange="this.form.submit()"
+                            class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
+                        <option value="" {{ empty($jenjang) ? 'selected' : '' }}>Semua Jenjang</option>
+                        <option value="SD" {{ $jenjang === 'SD' ? 'selected' : '' }}>SD / MI</option>
+                        <option value="SMP" {{ $jenjang === 'SMP' ? 'selected' : '' }}>SMP / MTs</option>
+                        <option value="SMA" {{ $jenjang === 'SMA' ? 'selected' : '' }}>SMA / MA</option>
+                    </select>
+                </div>
+
+                {{-- 4. Filter Status Anak --}}
+                <div class="lg:col-span-2">
+                    <select name="status_anak"
+                            onchange="this.form.submit()"
+                            class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
+                        <option value="" {{ empty($statusAnak) ? 'selected' : '' }}>Semua Status</option>
+                        <option value="Yatim" {{ ($statusAnak ?? '') === 'Yatim' ? 'selected' : '' }}>Yatim</option>
+                        <option value="Piatu" {{ ($statusAnak ?? '') === 'Piatu' ? 'selected' : '' }}>Piatu</option>
+                        <option value="Dhuafa" {{ ($statusAnak ?? '') === 'Dhuafa' ? 'selected' : '' }}>Dhuafa</option>
+                    </select>
+                </div>
+
+                {{-- 5. Filter Keaktifan --}}
+                <div class="lg:col-span-2">
+                    <select name="status"
+                            onchange="this.form.submit()"
+                            class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
+                        <option value="" {{ empty($status) ? 'selected' : '' }}>Semua Keaktifan</option>
+                        <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
+                        <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Hanya Nonaktif</option>
+                    </select>
+                </div>
+
+                {{-- 6. Tombol Aksi: Terapkan & Reset --}}
+                <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center justify-end gap-2">
+                    <button type="submit" 
+                            class="flex-1 sm:flex-none h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all whitespace-nowrap cursor-pointer"
+                            title="Terapkan Pencarian & Filter">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        <span>Terapkan</span>
+                    </button>
+
+                    @if($cari !== '' || (!empty($asramaId) && !auth()->user()?->isAdminCabang()) || $jenjang !== '' || $status !== '' || ($statusAnak ?? '') !== '')
+                    <a href="{{ route('anak-asuh.index') }}" 
+                       class="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                       title="Reset Seluruh Filter">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                        <span>Reset</span>
+                    </a>
+                    @endif
                 </div>
             </form>
         </div>

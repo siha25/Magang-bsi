@@ -10,6 +10,10 @@
             $headerTitle = __('Monitoring Pengetahuan Diniyah');
         } elseif (request()->routeIs('pusat.evaluasi-diniyah.*')) {
             $headerTitle = __('Evaluasi Diniyah Santri Bawah KKM');
+        } elseif (request()->routeIs('pusat.review-hafalan.quran*')) {
+            $headerTitle = __("Hafalan Al-Qur'an");
+        } elseif (request()->routeIs('pusat.review-hafalan.hadis*') || request()->routeIs('pusat.hafalan-hadist.*')) {
+            $headerTitle = __('Hafalan Hadis');
         } elseif (request()->routeIs('pusat.kelola-cabang.*')) {
             $headerTitle = __('Kelola Akun Cabang');
         } elseif (request()->routeIs('pusat.laporan.*')) {

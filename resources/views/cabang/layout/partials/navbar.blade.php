@@ -12,6 +12,8 @@
             $headerTitle = __('Kegiatan Harian');
         } elseif (request()->routeIs('cabang.hafalan-quran.*')) {
             $headerTitle = __("Hafalan Al-Qur'an");
+        } elseif (request()->routeIs('cabang.hafalan-hadist.*')) {
+            $headerTitle = __('Hafalan Hadis');
         } elseif (request()->routeIs('cabang.diniyah.*')) {
             $headerTitle = __('Pengetahuan Diniyah');
         } elseif (request()->routeIs('cabang.santri.*')) {

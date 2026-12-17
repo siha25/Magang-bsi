@@ -22,11 +22,11 @@
         </div>
 
         @if(auth()->user()?->can('create', \App\Models\Mustahiq::class))
-        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+        <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
             @can('export', \App\Models\Mustahiq::class)
             <a href="{{ route('mustahiq.export', request()->query()) }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                 </svg>
                 <span>Unduh CSV (Excel)</span>
@@ -34,8 +34,8 @@
             @endcan
 
             <a href="{{ route('mustahiq.create') }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Tambah Data Mustahiq</span>
@@ -125,8 +125,11 @@
                 {{-- Filter Asrama --}}
                 <div class="lg:col-span-2">
                     <select name="asrama_id"
+                            onchange="this.form.submit()"
                             class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                        <option value="">Semua Asrama</option>
+                        @if(!auth()->user()?->isAdminCabang())
+                            <option value="">Semua Asrama</option>
+                        @endif
                         @foreach($asramas as $asramaOption)
                             <option value="{{ $asramaOption->id }}" {{ (string) $asramaId === (string) $asramaOption->id ? 'selected' : '' }}>
                                 {{ $asramaOption->nama_asrama }}
@@ -138,6 +141,7 @@
                 {{-- Filter Jenis Kelamin --}}
                 <div class="lg:col-span-2">
                     <select name="jenis_kelamin"
+                            onchange="this.form.submit()"
                             class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
                         <option value="">Semua Jenis Kelamin</option>
                         <option value="L" {{ $jenisKelamin === 'L' ? 'selected' : '' }}>Laki-laki</option>
@@ -148,6 +152,7 @@
                 {{-- Filter Golongan Mustahiq --}}
                 <div class="lg:col-span-2">
                     <select name="golongan"
+                            onchange="this.form.submit()"
                             class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
                         <option value="">Semua Golongan</option>
                         @foreach($golonganOptions as $opt)
@@ -156,26 +161,33 @@
                     </select>
                 </div>
 
-                {{-- Filter Status & Tombol Aksi --}}
-                <div class="sm:col-span-2 lg:col-span-2 flex items-center gap-2">
+                {{-- Filter Status --}}
+                <div class="lg:col-span-2">
                     <select name="status"
-                            class="w-full h-11 px-3 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
+                            onchange="this.form.submit()"
+                            class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
                         <option value="">Semua Status</option>
                         <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                         <option value="keluar" {{ $status === 'keluar' ? 'selected' : '' }}>Sudah Keluar</option>
                     </select>
+                </div>
 
+                {{-- Tombol Aksi Filter --}}
+                <div class="sm:col-span-2 lg:col-span-12 flex flex-wrap items-center justify-end gap-2">
                     <button type="submit"
-                            class="h-11 inline-flex items-center justify-center px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors shrink-0 cursor-pointer"
+                            class="flex-1 sm:flex-none h-10 inline-flex items-center justify-center gap-1.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors shrink-0 cursor-pointer"
                             title="Terapkan Filter">
-                        Terapkan
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                        </svg>
+                        <span>Terapkan</span>
                     </button>
 
-                    @if($cari !== '' || !empty($asramaId) || $jenisKelamin !== '' || $golongan !== '' || $status !== '')
+                    @if($cari !== '' || (!empty($asramaId) && !auth()->user()?->isAdminCabang()) || $jenisKelamin !== '' || $golongan !== '' || $status !== '')
                         <a href="{{ route('mustahiq.index') }}"
-                           class="h-11 inline-flex items-center justify-center px-3 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs font-semibold transition-colors shrink-0"
+                           class="h-10 inline-flex items-center justify-center gap-1 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 text-xs sm:text-sm font-semibold transition-colors shrink-0"
                            title="Reset Filter">
-                            &times;
+                            <span>&times; Reset</span>
                         </a>
                     @endif
                 </div>

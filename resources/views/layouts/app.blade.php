@@ -145,15 +145,17 @@
             if (!el) return;
             const isHidden = el.classList.contains('hidden');
 
-            // Tutup dropdown lain yang terbuka
-            document.querySelectorAll('#notif-menu, #user-menu').forEach(item => {
-                if (item.id !== id) item.classList.add('hidden');
-            });
+            if (id !== 'user-menu') {
+                toggleUserMenu(false);
+            }
+            if (id !== 'notif-menu') {
+                document.getElementById('notif-menu')?.classList.add('hidden');
+            }
 
             el.classList.toggle('hidden', !isHidden);
         }
 
-        // Tutup dropdown notifikasi saat klik di luar area
+        // Tutup dropdown saat klik di luar area
         document.addEventListener('click', function (e) {
             if (!e.target.closest('#notification-wrapper')) {
                 document.getElementById('notif-menu')?.classList.add('hidden');
@@ -172,6 +174,7 @@
 
             const isOpen = (typeof force === 'boolean') ? force : menu.classList.contains('hidden');
             if (isOpen) {
+                document.getElementById('notif-menu')?.classList.add('hidden');
                 menu.classList.remove('hidden');
                 chevron?.classList.add('rotate-180');
                 btn?.setAttribute('aria-expanded', 'true');
@@ -184,11 +187,8 @@
 
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') {
-                const menu = document.getElementById('user-menu');
-                if (menu && !menu.classList.contains('hidden')) {
-                    toggleUserMenu(false);
-                    document.getElementById('user-btn')?.focus();
-                }
+                toggleUserMenu(false);
+                document.getElementById('notif-menu')?.classList.add('hidden');
             }
         });
     </script>

@@ -76,7 +76,7 @@
                 {{-- Filter Asrama / Cabang --}}
                 <div class="xl:col-span-2">
                     <label for="cabang_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{{ __('Asrama / Cabang') }}</label>
-                    <select name="cabang_id" id="cabang_id" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
+                    <select name="cabang_id" id="cabang_id" onchange="this.form.submit()" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
                         <option value="">{{ __('Semua Cabang') }}</option>
                         @foreach($cabangOptions as $c)
                             <option value="{{ $c->id }}" {{ (string) $filters['cabang_id'] === (string) $c->id ? 'selected' : '' }}>
@@ -89,7 +89,7 @@
                 {{-- Filter Wilayah --}}
                 <div class="xl:col-span-2">
                     <label for="wilayah" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{{ __('Wilayah / Daerah') }}</label>
-                    <select name="wilayah" id="wilayah" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
+                    <select name="wilayah" id="wilayah" onchange="this.form.submit()" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
                         <option value="">{{ __('Semua Wilayah') }}</option>
                         @foreach($wilayahOptions as $w)
                             <option value="{{ $w }}" {{ $filters['wilayah'] === $w ? 'selected' : '' }}>{{ $w }}</option>
@@ -100,7 +100,7 @@
                 {{-- Filter Jenjang --}}
                 <div class="xl:col-span-2">
                     <label for="jenjang" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{{ __('Jenjang') }}</label>
-                    <select name="jenjang" id="jenjang" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
+                    <select name="jenjang" id="jenjang" onchange="this.form.submit()" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
                         <option value="">{{ __('Semua Jenjang') }}</option>
                         @foreach($jenjangOptions as $j)
                             <option value="{{ $j }}" {{ $filters['jenjang'] === $j ? 'selected' : '' }}>{{ $j }}</option>
@@ -111,14 +111,14 @@
                 {{-- Dari Tanggal --}}
                 <div class="xl:col-span-2">
                     <label for="tanggal_mulai" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{{ __('Dari Tanggal') }}</label>
-                    <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ $filters['tanggal_mulai'] }}"
+                    <input type="date" name="tanggal_mulai" id="tanggal_mulai" value="{{ $filters['tanggal_mulai'] }}" onchange="this.form.submit()"
                            class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
                 </div>
 
                 {{-- Sampai Tanggal --}}
                 <div class="xl:col-span-2">
                     <label for="tanggal_selesai" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{{ __('Sampai Tanggal') }}</label>
-                    <input type="date" name="tanggal_selesai" id="tanggal_selesai" value="{{ $filters['tanggal_selesai'] }}"
+                    <input type="date" name="tanggal_selesai" id="tanggal_selesai" value="{{ $filters['tanggal_selesai'] }}" onchange="this.form.submit()"
                            class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none transition-colors">
                 </div>
 

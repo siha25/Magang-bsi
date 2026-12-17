@@ -128,13 +128,15 @@
 
         function toggleUserMenu(force) {
             const menu = document.getElementById('user-menu');
+            const btn = document.getElementById('user-btn');
             const chevron = document.getElementById('user-chevron');
             if (!menu) return;
 
             const isHidden = menu.classList.contains('hidden');
             const shouldOpen = (typeof force === 'boolean') ? force : isHidden;
-            
+
             menu.classList.toggle('hidden', !shouldOpen);
+            btn?.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
             if (chevron) {
                 chevron.classList.toggle('rotate-180', shouldOpen);
             }
@@ -144,6 +146,12 @@
             const wrapper = document.getElementById('user-wrapper');
             const menu = document.getElementById('user-menu');
             if (wrapper && menu && !wrapper.contains(e.target)) {
+                toggleUserMenu(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
                 toggleUserMenu(false);
             }
         });

@@ -34,7 +34,7 @@
                 </svg>
             </div>
             <div class="flex-1 min-w-0">
-                <p class="text-xs font-bold text-rose-900 leading-tight">{{ __('Terjadi kesalahan saat memperbarui profil.') }}</p>
+                <p class="text-xs font-bold text-rose-900 leading-tight">{{ __('Terjadi kesalahan saat menyimpan pengaturan.') }}</p>
                 <ul class="text-xs text-rose-700 list-disc list-inside mt-1 space-y-0.5">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -290,10 +290,22 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const syncRadioCardStyles = (inputName) => {
+            document.querySelectorAll(`input[name="${inputName}"]`).forEach(radio => {
+                const card = radio.closest('label');
+                if (!card) return;
+                card.classList.toggle('border-emerald-600', radio.checked);
+                card.classList.toggle('bg-emerald-50/50', radio.checked);
+                card.classList.toggle('shadow-xs', radio.checked);
+                card.classList.toggle('border-slate-200', !radio.checked);
+            });
+        };
+
         // Interaktivitas pemilihan radio kartu (tampilan visual dinamis)
         const localeInputs = document.querySelectorAll('input[name="locale"]');
         localeInputs.forEach(input => {
             input.addEventListener('change', function() {
+                syncRadioCardStyles('locale');
                 try {
                     localStorage.setItem('app_locale', this.value);
                 } catch(e) {}
@@ -303,6 +315,7 @@
         const themeInputs = document.querySelectorAll('input[name="theme"]');
         themeInputs.forEach(input => {
             input.addEventListener('change', function() {
+                syncRadioCardStyles('theme');
                 try {
                     localStorage.setItem('app_theme', this.value);
                     if (this.value === 'dark' || (this.value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -310,6 +323,7 @@
                     } else {
                         document.documentElement.classList.remove('dark');
                     }
+                    window.applyChartTheme?.();
                 } catch(e) {}
             });
         });

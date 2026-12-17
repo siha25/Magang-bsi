@@ -173,7 +173,7 @@
         </div>
 
         {{-- Filter Terintegrasi --}}
-        <form method="GET" action="{{ route('pusat.dashboard') }}#monitoring-aktivitas-asrama"
+        <form id="form-monitoring-aktivitas" method="GET" action="{{ route('pusat.dashboard') }}#monitoring-aktivitas-asrama"
               class="bg-slate-50/90 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
             <input type="hidden" name="kkm" value="{{ $kkm }}">
 
@@ -212,7 +212,7 @@
             </div>
 
             {{-- Filter Rentang Tanggal --}}
-            <div id="wrap-filter-rentang" class="sm:col-span-2 lg:col-span-3 {{ $monFilters['periode'] === 'rentang' ? 'grid grid-cols-2 gap-2' : 'hidden' }}">
+            <div id="wrap-filter-rentang" class="sm:col-span-2 lg:col-span-3 {{ $monFilters['periode'] === 'rentang' ? 'grid grid-cols-1 sm:grid-cols-2 gap-2' : 'hidden' }}">
                 <div>
                     <label for="filter-tanggal-mulai" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari</label>
                     <input type="date" id="filter-tanggal-mulai" name="tanggal_mulai" value="{{ $monFilters['tanggal_mulai'] }}"
@@ -286,7 +286,8 @@
                 </div>
             </div>
 
-            <div class="rounded-2xl p-4 bg-rose-50/80 border border-rose-200/80 flex items-center justify-between gap-3">
+            <div class="rounded-2xl p-4 bg-rose-50/80 border border-rose-200/80 flex items-center justify-between gap-3 {{ !empty($activityMonitoring['unreported_list']) ? 'cursor-pointer hover:border-rose-300 transition-colors' : '' }}"
+                 @if(!empty($activityMonitoring['unreported_list'])) onclick="window.openUnreportedModal?.()" @endif>
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-wide text-rose-700">Asrama Belum Mengirim</p>
                     <p class="text-2xl font-extrabold text-rose-700 mt-0.5">{{ $monSummary['belum_mengirim'] }}</p>
@@ -377,7 +378,7 @@
             </div>
         @endif
 
-        {{-- Daftar Asrama yang Belum Mengirim --}}
+        {{-- Ringkasan Asrama Belum Mengirim + Tombol Detail Data --}}
         <div class="pt-3 border-t border-slate-100 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
                 <h4 class="text-xs font-bold uppercase tracking-wide text-slate-700">
@@ -396,64 +397,35 @@
                     <span>Seluruh asrama telah mengirim minimal 1 kegiatan di setiap hari pada periode ini.</span>
                 </div>
             @else
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    @foreach($activityMonitoring['unreported_list'] as $unrep)
-                        <div class="rounded-2xl p-3.5 bg-rose-50/60 border border-rose-200/80 space-y-2">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <p class="text-xs font-bold text-slate-900 truncate">{{ $unrep['nama_asrama'] }}</p>
-                                    <p class="text-[11px] text-slate-500">{{ $unrep['wilayah'] }}</p>
-                                </div>
-                                @if($unrep['is_zero'])
-                                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-700 border border-rose-300">
-                                        Belum Mengirim
-                                    </span>
-                                @else
-                                    <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                                        {{ $unrep['reported_days'] }}/{{ $unrep['total_days'] }} Hari Terlapor
-                                    </span>
-                                @endif
-                            </div>
-
-                            @if(!$activityMonitoring['is_single_day'] && !empty($unrep['missing_dates']))
-                                @php
-                                    $maxVisibleDates = 8;
-                                    $extraDatesCount = count($unrep['missing_dates']) - $maxVisibleDates;
-                                @endphp
-                                <div class="space-y-1">
-                                    <p class="text-[11px] font-medium text-rose-700">
-                                        Tanggal belum dilaporkan ({{ $unrep['missing_count'] }} hari):
-                                    </p>
-                                    <div class="flex flex-wrap gap-1.5">
-                                        @foreach(array_slice($unrep['missing_dates'], 0, $maxVisibleDates) as $mDate)
-                                            <span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[10px] font-medium text-rose-700">
-                                                {{ $mDate }}
-                                            </span>
-                                        @endforeach
-                                        @if($extraDatesCount > 0)
-                                            <span class="hidden missing-extra-{{ $unrep['asrama_id'] }} flex flex-wrap gap-1.5">
-                                                @foreach(array_slice($unrep['missing_dates'], $maxVisibleDates) as $mDate)
-                                                    <span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[10px] font-medium text-rose-700">
-                                                        {{ $mDate }}
-                                                    </span>
-                                                @endforeach
-                                            </span>
-                                            <button type="button"
-                                                    data-target="missing-extra-{{ $unrep['asrama_id'] }}"
-                                                    data-extra="{{ $extraDatesCount }}"
-                                                    class="toggle-missing-dates px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-[10px] font-semibold text-rose-700 transition-colors">
-                                                +{{ $extraDatesCount }} tanggal lain
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            @elseif($activityMonitoring['is_single_day'])
-                                <p class="text-[11px] text-rose-700">
-                                    Belum ada kegiatan tercatat pada {{ $activityMonitoring['periode_text'] }}.
-                                </p>
-                            @endif
+                @php
+                    $unreportedCount = count($activityMonitoring['unreported_list']);
+                @endphp
+                <div class="rounded-2xl p-4 bg-rose-50/70 border border-rose-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>
+                                {{ $unreportedCount }} Asrama Belum Mengirim Kegiatan
+                            </span>
+                            <span class="text-xs text-slate-600">
+                                pada <strong>{{ $activityMonitoring['periode_text'] }}</strong>
+                            </span>
                         </div>
-                    @endforeach
+                        <p class="text-[11px] text-slate-500">
+                            Klik tombol <strong>Detail Data</strong> untuk melihat daftar nama asrama yang belum mengirim laporan.
+                        </p>
+                    </div>
+
+                    <button type="button"
+                            id="btn-open-unreported-modal"
+                            onclick="window.openUnreportedModal?.()"
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-95 text-white text-xs font-semibold shadow-xs transition-all shrink-0 cursor-pointer">
+                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span>Detail Data ({{ $unreportedCount }})</span>
+                    </button>
                 </div>
             @endif
         </div>
@@ -493,37 +465,133 @@
         </div>
     </div>
 
-    {{-- Daftar Cabang Yayasan --}}
-    <div class="bg-white rounded-3xl p-5 sm:p-6 border border-emerald-100/90 shadow-xs">
-        <div class="flex items-center justify-between mb-4">
-            <div>
-                <h3 class="text-sm font-bold text-slate-900">Daftar Cabang Yayasan</h3>
-                <p class="text-xs text-slate-500">Status operasional cabang</p>
+</div>
+
+{{-- Modal Detail Asrama Belum Mengirim Kegiatan --}}
+<div id="modal-unreported-asrama" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-3 sm:p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="modal-unreported-title">
+    <div class="bg-white rounded-3xl border border-rose-100 shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+        <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-start justify-between gap-3 bg-gradient-to-r from-rose-50/60 via-white to-white">
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h3 id="modal-unreported-title" class="text-base font-bold text-slate-900">
+                        Asrama Belum Mengirim Kegiatan
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-200">
+                        {{ count($activityMonitoring['unreported_list']) }} Asrama
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                    Periode {{ $activityMonitoring['periode_text'] }} ({{ $activityMonitoring['period_days_count'] }} hari) &bull; Minimal 1 kegiatan per hari.
+                </p>
             </div>
-            <a href="{{ route('pusat.kelola-cabang.index') }}" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800">
-                Semua &rarr;
-            </a>
+            <button type="button" id="close-modal-unreported"
+                    class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors shrink-0 cursor-pointer"
+                    aria-label="Tutup modal">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-72 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-emerald-200">
-            @forelse($asramas as $cabang)
-                <div class="p-3 rounded-2xl border border-slate-100 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-xs font-bold text-slate-900 truncate">{{ $cabang->nama_asrama }}</p>
-                        <p class="text-[11px] text-slate-500 truncate">{{ $cabang->wilayah ?? '-' }} &bull; PJ: {{ $cabang->penanggung_jawab ?? '-' }}</p>
+
+        @if(!empty($activityMonitoring['unreported_list']))
+        <div class="px-5 sm:px-6 py-3 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div class="relative flex-1">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <input type="text"
+                       id="search-unreported-asrama"
+                       placeholder="Cari nama asrama atau wilayah..."
+                       class="w-full h-9 pl-9 pr-3 text-xs bg-white border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+            </div>
+            @if(!$activityMonitoring['is_single_day'])
+            <select id="filter-unreported-status"
+                    class="h-9 px-3 text-xs bg-white border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer">
+                <option value="all">Semua Status ({{ count($activityMonitoring['unreported_list']) }})</option>
+                <option value="zero">Belum Mengirim Sama Sekali ({{ $monSummary['belum_sama_sekali'] }})</option>
+                <option value="partial">Belum Lengkap ({{ $monSummary['belum_lengkap'] }})</option>
+            </select>
+            @endif
+        </div>
+        @endif
+
+        <div id="modal-unreported-body" class="p-4 sm:p-6 overflow-y-auto space-y-2.5 scrollbar-thin scrollbar-thumb-emerald-200">
+            @forelse($activityMonitoring['unreported_list'] as $idx => $unrep)
+                <div class="unreported-row rounded-2xl p-3.5 bg-rose-50/40 border border-rose-200/70 space-y-2"
+                     data-name="{{ strtolower($unrep['nama_asrama'] . ' ' . ($unrep['wilayah'] ?? '')) }}"
+                     data-zero="{{ $unrep['is_zero'] ? '1' : '0' }}">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-bold flex items-center justify-center shrink-0">
+                                {{ $idx + 1 }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">{{ $unrep['nama_asrama'] }}</p>
+                                <p class="text-[11px] text-slate-500">{{ $unrep['wilayah'] ?? '-' }}</p>
+                            </div>
+                        </div>
+
+                        @if($unrep['is_zero'])
+                            <span class="self-start sm:self-auto shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 border border-rose-300">
+                                Belum Mengirim
+                            </span>
+                        @else
+                            <span class="self-start sm:self-auto shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                {{ $unrep['reported_days'] }}/{{ $unrep['total_days'] }} Hari Terlapor
+                            </span>
+                        @endif
                     </div>
-                    <div class="text-right shrink-0">
-                        <span class="text-xs font-bold text-slate-800">{{ $cabang->anak_asuh_count ?? 0 }}</span>
-                        <span class="text-[10px] text-slate-400 block">santri</span>
-                    </div>
+
+                    @if(!$activityMonitoring['is_single_day'] && !empty($unrep['missing_dates']))
+                        @php
+                            $maxVisibleDates = 8;
+                            $extraDatesCount = count($unrep['missing_dates']) - $maxVisibleDates;
+                        @endphp
+                        <div class="pl-0 sm:pl-8 space-y-1">
+                            <p class="text-[11px] font-medium text-rose-700">
+                                Tanggal belum dilaporkan ({{ $unrep['missing_count'] }} hari):
+                            </p>
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach(array_slice($unrep['missing_dates'], 0, $maxVisibleDates) as $mDate)
+                                    <span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[10px] font-medium text-rose-700">
+                                        {{ $mDate }}
+                                    </span>
+                                @endforeach
+                                @if($extraDatesCount > 0)
+                                    <span class="hidden missing-extra-{{ $unrep['asrama_id'] }} flex-wrap gap-1.5">
+                                        @foreach(array_slice($unrep['missing_dates'], $maxVisibleDates) as $mDate)
+                                            <span class="px-2 py-0.5 rounded-md bg-white border border-rose-200 text-[10px] font-medium text-rose-700">
+                                                {{ $mDate }}
+                                            </span>
+                                        @endforeach
+                                    </span>
+                                    <button type="button"
+                                            data-target="missing-extra-{{ $unrep['asrama_id'] }}"
+                                            data-extra="{{ $extraDatesCount }}"
+                                            class="toggle-missing-dates px-2 py-0.5 rounded-md bg-rose-100 hover:bg-rose-200 text-[10px] font-semibold text-rose-700 transition-colors cursor-pointer">
+                                        +{{ $extraDatesCount }} tanggal lain
+                                    </button>
+                                @endif
+                            </div>
+                        </div>
+                    @elseif($activityMonitoring['is_single_day'])
+                        <p class="pl-0 sm:pl-8 text-[11px] text-rose-700">
+                            Belum ada kegiatan tercatat pada {{ $activityMonitoring['periode_text'] }}.
+                        </p>
+                    @endif
                 </div>
             @empty
-                <div class="col-span-full py-8 text-center text-xs text-slate-500">
-                    Belum ada cabang yang terdaftar.
+                <div class="py-8 text-center text-xs text-slate-500">
+                    Seluruh asrama sudah mengirim kegiatan pada periode ini.
                 </div>
             @endforelse
+            <p id="unreported-empty-search" class="hidden py-6 text-center text-xs text-slate-500">
+                Tidak ada asrama yang cocok dengan kata kunci atau filter tersebut.
+            </p>
         </div>
     </div>
-
 </div>
 
 {{-- Modal Detail Aktivitas & Dokumentasi Foto --}}
@@ -603,11 +671,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(226, 232, 240, 0.6)';
     const doughnutBorder = isDark ? '#13221c' : '#ffffff';
 
-    // Toggle input tanggal / rentang pada form filter
+    // Toggle input tanggal / rentang pada form filter & auto-submit agar langsung berubah pada klik pertama
+    const activityFilterForm = document.getElementById('form-monitoring-aktivitas');
+    const asramaFilterSelect = document.getElementById('filter-asrama');
+    const kategoriFilterSelect = document.getElementById('filter-kategori');
     const periodeSelect = document.getElementById('filter-periode');
+    const tanggalInput = document.getElementById('filter-tanggal');
+    const tanggalMulaiInput = document.getElementById('filter-tanggal-mulai');
+    const tanggalSelesaiInput = document.getElementById('filter-tanggal-selesai');
     const wrapTanggal = document.getElementById('wrap-filter-tanggal');
     const wrapRentang = document.getElementById('wrap-filter-rentang');
     const wrapPresetInfo = document.getElementById('wrap-filter-preset-info');
+
+    asramaFilterSelect?.addEventListener('change', () => activityFilterForm?.submit());
+    kategoriFilterSelect?.addEventListener('change', () => activityFilterForm?.submit());
+    tanggalInput?.addEventListener('change', () => {
+        if (tanggalInput.value) {
+            activityFilterForm?.submit();
+        }
+    });
+    const submitRentangIfComplete = () => {
+        if (periodeSelect?.value === 'rentang' && tanggalMulaiInput?.value && tanggalSelesaiInput?.value) {
+            activityFilterForm?.submit();
+        }
+    };
+    tanggalMulaiInput?.addEventListener('change', submitRentangIfComplete);
+    tanggalSelesaiInput?.addEventListener('change', submitRentangIfComplete);
 
     if (periodeSelect) {
         const syncPeriodVisibility = () => {
@@ -616,10 +705,14 @@ document.addEventListener('DOMContentLoaded', function () {
             if (wrapRentang) {
                 wrapRentang.classList.toggle('hidden', val !== 'rentang');
                 wrapRentang.classList.toggle('grid', val === 'rentang');
-                wrapRentang.classList.toggle('grid-cols-2', val === 'rentang');
+                wrapRentang.classList.toggle('grid-cols-1', val === 'rentang');
+                wrapRentang.classList.toggle('sm:grid-cols-2', val === 'rentang');
                 wrapRentang.classList.toggle('gap-2', val === 'rentang');
             }
             wrapPresetInfo?.classList.toggle('hidden', !['7_hari', '30_hari', 'bulan_ini'].includes(val));
+            if (val !== 'rentang') {
+                activityFilterForm?.submit();
+            }
         };
         periodeSelect.addEventListener('change', syncPeriodVisibility);
     }
@@ -633,6 +726,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!extraEl) return;
             const isHidden = extraEl.classList.contains('hidden');
             extraEl.classList.toggle('hidden', !isHidden);
+            extraEl.classList.toggle('flex', isHidden);
             this.textContent = isHidden ? 'Sembunyikan' : '+' + extraCount + ' tanggal lain';
         });
     });
@@ -716,11 +810,61 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.target === modalDetail) closeDetailModal();
     });
 
+    // Modal Detail Asrama Belum Mengirim
+    const modalUnreported = document.getElementById('modal-unreported-asrama');
+    const closeUnreportedBtn = document.getElementById('close-modal-unreported');
+    const searchUnreportedInput = document.getElementById('search-unreported-asrama');
+    const filterUnreportedSelect = document.getElementById('filter-unreported-status');
+    const emptyUnreportedMsg = document.getElementById('unreported-empty-search');
+
+    const filterUnreportedRows = () => {
+        const keyword = (searchUnreportedInput?.value || '').trim().toLowerCase();
+        const statusVal = filterUnreportedSelect?.value || 'all';
+        let visibleCount = 0;
+
+        document.querySelectorAll('#modal-unreported-body .unreported-row').forEach((row) => {
+            const name = row.dataset.name || '';
+            const isZero = row.dataset.zero === '1';
+            const matchKeyword = !keyword || name.includes(keyword);
+            const matchStatus = statusVal === 'all'
+                || (statusVal === 'zero' && isZero)
+                || (statusVal === 'partial' && !isZero);
+            const show = matchKeyword && matchStatus;
+            row.classList.toggle('hidden', !show);
+            if (show) visibleCount++;
+        });
+
+        emptyUnreportedMsg?.classList.toggle('hidden', visibleCount > 0);
+    };
+
+    window.openUnreportedModal = () => {
+        if (!modalUnreported) return;
+        if (searchUnreportedInput) searchUnreportedInput.value = '';
+        if (filterUnreportedSelect) filterUnreportedSelect.value = 'all';
+        filterUnreportedRows();
+        modalUnreported.classList.remove('hidden');
+    };
+
+    const closeUnreportedModal = () => {
+        modalUnreported?.classList.add('hidden');
+    };
+
+    closeUnreportedBtn?.addEventListener('click', closeUnreportedModal);
+    modalUnreported?.addEventListener('click', (e) => {
+        if (e.target === modalUnreported) closeUnreportedModal();
+    });
+    searchUnreportedInput?.addEventListener('input', filterUnreportedRows);
+    filterUnreportedSelect?.addEventListener('change', filterUnreportedRows);
+
     document.addEventListener('keydown', (e) => {
         if (!lightboxEl?.classList.contains('hidden')) {
             if (e.key === 'Escape') closeLightbox();
             if (e.key === 'ArrowLeft') lightboxPrev?.click();
             if (e.key === 'ArrowRight') lightboxNext?.click();
+            return;
+        }
+        if (!modalUnreported?.classList.contains('hidden') && e.key === 'Escape') {
+            closeUnreportedModal();
             return;
         }
         if (!modalDetail?.classList.contains('hidden') && e.key === 'Escape') {

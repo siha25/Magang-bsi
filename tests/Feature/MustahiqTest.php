@@ -44,7 +44,10 @@ class MustahiqTest extends TestCase
         // Manager tetap tidak boleh mengakses modul Data Mustahiq
         $manager = $this->createUser(User::ROLE_PIMPINAN_PUSAT);
         $this->actingAs($manager)->get(route('mustahiq.index'))->assertForbidden();
-        $this->actingAs($manager)->get(route('pusat.dashboard'))->assertOk()->assertDontSee('Data Mustahiq');
+        $this->actingAs($manager)->get(route('pusat.dashboard'))
+            ->assertOk()
+            ->assertDontSee(__('Data Mustahiq'))
+            ->assertDontSee(route('mustahiq.index'));
 
         // Staff Cabang melihat menu Data Anak Asuh & Data Mustahiq dan dapat mengelola mustahiq di cabangnya sendiri
         $staffCabang = $this->createUser(User::ROLE_ADMIN_CABANG, $asramaA->id);
@@ -52,7 +55,7 @@ class MustahiqTest extends TestCase
             ->assertOk()
             ->assertSee(route('anak-asuh.index'))
             ->assertSee(route('mustahiq.index'))
-            ->assertSee('Data Mustahiq');
+            ->assertSee(__('Data Mustahiq'));
         $this->actingAs($staffCabang)->get(route('mustahiq.index'))->assertOk()->assertSee('Manajemen Data Mustahiq');
         $this->actingAs($staffCabang)->get(route('mustahiq.create'))->assertOk();
 
@@ -99,7 +102,7 @@ class MustahiqTest extends TestCase
 
         // Admin Pendik tetap dapat melihat & mengakses seluruh data
         $adminPendik = $this->createUser(User::ROLE_ADMIN_PUSAT);
-        $this->actingAs($adminPendik)->get(route('pusat.dashboard'))->assertOk()->assertSee('Data Mustahiq');
+        $this->actingAs($adminPendik)->get(route('pusat.dashboard'))->assertOk()->assertSee(__('Data Mustahiq'));
         $this->actingAs($adminPendik)->get(route('mustahiq.index'))->assertOk()->assertSee('Manajemen Data Mustahiq');
         $this->actingAs($adminPendik)->get(route('mustahiq.show', $mustahiqCabangB))->assertOk();
     }

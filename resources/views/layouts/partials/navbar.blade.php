@@ -2,15 +2,19 @@
     $headerTitle = trim($__env->yieldContent('header_title'));
     if (empty($headerTitle)) {
         if (request()->routeIs('dashboard') || request()->is('/') || request()->is('dashboard')) {
-            $headerTitle = 'Dashboard';
+            $headerTitle = __('Dashboard');
         } elseif (request()->routeIs('asrama.*') || request()->is('asrama*')) {
-            $headerTitle = 'Data Asrama';
+            $headerTitle = __('Data Asrama');
         } elseif (request()->routeIs('anak-asuh.*') || request()->is('anak-asuh*')) {
-            $headerTitle = 'Data Anak Asuh';
+            $headerTitle = __('Data Anak Asuh');
+        } elseif (request()->routeIs('mustahiq.*') || request()->is('mustahiq*')) {
+            $headerTitle = __('Data Mustahiq');
+        } elseif (request()->routeIs('users.*') || request()->is('pengguna*')) {
+            $headerTitle = __('Akun Pengguna');
         } elseif (request()->routeIs('cabang.*') || request()->is('cabang*')) {
-            $headerTitle = 'Data Cabang';
+            $headerTitle = __('Data Cabang');
         } else {
-            $headerTitle = trim($__env->yieldContent('title', 'Dashboard'));
+            $headerTitle = trim($__env->yieldContent('title', __('Dashboard')));
         }
     }
 
@@ -105,15 +109,17 @@
 @auth
 <div id="user-wrapper" class="relative">
     <button type="button" id="user-btn"
-        onclick="document.getElementById('user-menu').classList.toggle('hidden'); document.getElementById('user-chevron').classList.toggle('rotate-180')"
-        class="flex items-center gap-3 py-[7px] pr-5 pl-[7px] bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200 rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+        onclick="toggleUserMenu()"
+        aria-haspopup="true"
+        aria-expanded="false"
+        class="flex items-center gap-2.5 sm:gap-3 py-1.5 pl-1.5 pr-3 sm:pr-4 bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200 rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
         
         {{-- Avatar --}}
-    <span style="display:flex; align-items:center; justify-content:center; width:42px; height:42px; min-width:42px; border-radius:9999px; background:linear-gradient(135deg,#0f766e,#059669); color:#ffffff; font-size:15px; font-weight:700; box-shadow:0 6px 10px rgba(5,150,105,.6), 0 2px 4px rgba(0,0,0,.25);">
+    <span style="display:flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; border-radius:9999px; background:linear-gradient(135deg,#0f766e,#059669); color:#ffffff; font-size:13px; font-weight:700; box-shadow:0 4px 8px rgba(5,150,105,.35);">
         {{ strtoupper(substr($userName, 0, 2)) }}
     </span>
        {{-- Nama --}}
-<span class="text-base font-bold text-slate-900 whitespace-nowrap">
+<span class="hidden sm:inline text-sm font-bold text-slate-900 whitespace-nowrap max-w-[160px] truncate">
     {{ $userName }}
 </span>
 
@@ -206,14 +212,3 @@
 @endauth
 </div>
 </header>
-
-    <script>
-    document.addEventListener('click', function (e) {
-        const wrapper = document.getElementById('user-wrapper');
-        const menu = document.getElementById('user-menu');
-        if (wrapper && menu && !wrapper.contains(e.target)) {
-            menu.classList.add('hidden');
-            document.getElementById('user-chevron')?.classList.remove('rotate-180');
-        }
-    });
-</script>

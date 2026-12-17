@@ -291,9 +291,21 @@
 @push('scripts')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
+        const syncRadioCardStyles = (inputName) => {
+            document.querySelectorAll(`input[name="${inputName}"]`).forEach(radio => {
+                const card = radio.closest('label');
+                if (!card) return;
+                card.classList.toggle('border-emerald-600', radio.checked);
+                card.classList.toggle('bg-emerald-50/50', radio.checked);
+                card.classList.toggle('shadow-xs', radio.checked);
+                card.classList.toggle('border-slate-200', !radio.checked);
+            });
+        };
+
         const localeInputs = document.querySelectorAll('input[name="locale"]');
         localeInputs.forEach(input => {
             input.addEventListener('change', function () {
+                syncRadioCardStyles('locale');
                 try {
                     localStorage.setItem('app_locale', this.value);
                 } catch (e) {}
@@ -303,6 +315,7 @@
         const themeInputs = document.querySelectorAll('input[name="theme"]');
         themeInputs.forEach(input => {
             input.addEventListener('change', function () {
+                syncRadioCardStyles('theme');
                 try {
                     localStorage.setItem('app_theme', this.value);
                     if (this.value === 'dark' || (this.value === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -310,6 +323,7 @@
                     } else {
                         document.documentElement.classList.remove('dark');
                     }
+                    window.applyChartTheme?.();
                 } catch (e) {}
             });
         });

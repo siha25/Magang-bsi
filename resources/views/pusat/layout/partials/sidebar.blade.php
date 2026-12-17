@@ -30,7 +30,7 @@
         <div class="px-3 py-1.5 rounded-xl bg-emerald-50/80 border border-emerald-100/80 flex items-center justify-between text-xs font-medium text-emerald-800">
             <span class="flex items-center gap-1.5 font-bold">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                Admin Pendik
+                {{ auth()->user()?->isPimpinanPusat() ? 'Manager' : 'Admin Pendik' }}
             </span>
             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200">Seluruh Cabang</span>
         </div>
