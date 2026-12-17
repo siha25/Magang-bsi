@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\AnakAsuh;
 use App\Models\Asrama;
 use App\Models\User;
+use App\Services\NomorIndukGenerator;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class NomorIndukAnakAsuhTest extends TestCase
@@ -41,7 +43,20 @@ class NomorIndukAnakAsuhTest extends TestCase
             'tanggal_masuk' => '2026-01-15',
         ]))->assertUnauthorized();
 
-        // 2. Admin Cabang tidak diizinkan (403)
+        // 2. Manager (pimpinan_pusat) tidak diizinkan (403)
+        $manager = User::factory()->create([
+            'role' => User::ROLE_PIMPINAN_PUSAT,
+            'status_aktif' => true,
+        ]);
+
+        $this->actingAs($manager)
+            ->getJson(route('anak-asuh.preview-nomor-induk', [
+                'nama_lengkap' => 'Muhammad Ilham',
+                'asrama_id' => $this->asrama->id,
+                'tanggal_masuk' => '2026-01-15',
+            ]))->assertForbidden();
+
+        // 3. Staff Cabang & Admin Pusat diizinkan (200)
         $adminCabang = User::factory()->create([
             'role' => User::ROLE_ADMIN_CABANG,
             'status_aktif' => true,
@@ -53,7 +68,7 @@ class NomorIndukAnakAsuhTest extends TestCase
                 'nama_lengkap' => 'Muhammad Ilham',
                 'asrama_id' => $this->asrama->id,
                 'tanggal_masuk' => '2026-01-15',
-            ]))->assertForbidden();
+            ]))->assertOk();
 
         // 3. Admin Pusat diizinkan (200)
         $this->actingAs($this->adminPusat)
@@ -86,7 +101,7 @@ class NomorIndukAnakAsuhTest extends TestCase
     {
         $this->actingAs($this->adminPusat);
 
-        $expectedUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+        $expectedUrut = app(NomorIndukGenerator::class)->getNextUrutan(false);
         $expectedInduk = sprintf('SU-2099-%03d', $expectedUrut);
 
         $response = $this->getJson(route('anak-asuh.preview-nomor-induk', [
@@ -109,7 +124,7 @@ class NomorIndukAnakAsuhTest extends TestCase
     {
         $this->actingAs($this->adminPusat);
 
-        $baseUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+        $baseUrut = app(NomorIndukGenerator::class)->getNextUrutan(false);
 
         $asramaLain = Asrama::forceCreate([
             'nama_asrama' => 'Asrama Uji Lain',
@@ -164,7 +179,7 @@ class NomorIndukAnakAsuhTest extends TestCase
     {
         $this->actingAs($this->adminPusat);
 
-        $baseUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+        $baseUrut = app(NomorIndukGenerator::class)->getNextUrutan(false);
 
         // Buat anak 1
         $this->post(route('anak-asuh.store'), [
@@ -207,7 +222,7 @@ class NomorIndukAnakAsuhTest extends TestCase
     {
         $this->actingAs($this->adminPusat);
 
-        $baseUrut = app(\App\Services\NomorIndukGenerator::class)->getNextUrutan(false);
+        $baseUrut = app(NomorIndukGenerator::class)->getNextUrutan(false);
 
         // Klien mengirim nomor induk manipulatif
         $this->post(route('anak-asuh.store'), [
@@ -277,9 +292,21 @@ class NomorIndukAnakAsuhTest extends TestCase
         ]);
     }
 
-    public function test_destroy_anak_asuh_forbidden_for_admin_cabang(): void
+    public function test_destroy_anak_asuh_allowed_for_own_cabang_and_forbidden_for_other_cabang(): void
     {
-        $adminCabang = User::factory()->create([
+        $asramaLain = Asrama::forceCreate([
+            'nama_asrama' => 'Asrama Uji Lain Hapus',
+            'kode_asrama' => 'ASR-890',
+            'status_aktif' => true,
+        ]);
+
+        $adminCabangLain = User::factory()->create([
+            'role' => User::ROLE_ADMIN_CABANG,
+            'status_aktif' => true,
+            'asrama_id' => $asramaLain->id,
+        ]);
+
+        $adminCabangSendiri = User::factory()->create([
             'role' => User::ROLE_ADMIN_CABANG,
             'status_aktif' => true,
             'asrama_id' => $this->asrama->id,
@@ -294,17 +321,27 @@ class NomorIndukAnakAsuhTest extends TestCase
             'tanggal_masuk' => '2026-01-01',
             'status_aktif' => true,
         ];
-        if (\Illuminate\Support\Facades\Schema::hasColumn('anak_asuh', 'nomor_urut')) {
+        if (Schema::hasColumn('anak_asuh', 'nomor_urut')) {
             $payload['nomor_urut'] = 99;
         }
 
         $child = AnakAsuh::create($payload);
 
-        $this->actingAs($adminCabang)
+        // Cabang lain dilarang menghapus
+        $this->actingAs($adminCabangLain)
             ->delete(route('anak-asuh.destroy', $child))
             ->assertForbidden();
 
         $this->assertDatabaseHas('anak_asuh', [
+            'id' => $child->id,
+        ]);
+
+        // Cabang pemilik asrama diizinkan menghapus
+        $this->actingAs($adminCabangSendiri)
+            ->delete(route('anak-asuh.destroy', $child))
+            ->assertRedirect(route('anak-asuh.index'));
+
+        $this->assertDatabaseMissing('anak_asuh', [
             'id' => $child->id,
         ]);
     }

@@ -27,17 +27,38 @@ class AnakAsuhPolicy
 
     public function create(User $user): bool
     {
-        return $user->isAdminPusat();
+        return $user->isAdminPusat() || ($user->isAdminCabang() && $user->asrama_id !== null);
     }
 
     public function update(User $user, AnakAsuh $anakAsuh): bool
     {
-        return $user->isAdminPusat();
+        if ($user->isAdminPusat()) {
+            return true;
+        }
+
+        if ($user->isAdminCabang()) {
+            return $user->asrama_id !== null && (int) $user->asrama_id === (int) $anakAsuh->asrama_id;
+        }
+
+        return false;
     }
 
     public function delete(User $user, AnakAsuh $anakAsuh): bool
     {
-        return $user->isAdminPusat();
+        if ($user->isAdminPusat()) {
+            return true;
+        }
+
+        if ($user->isAdminCabang()) {
+            return $user->asrama_id !== null && (int) $user->asrama_id === (int) $anakAsuh->asrama_id;
+        }
+
+        return false;
+    }
+
+    public function export(User $user): bool
+    {
+        return $user->isAdminPusat() || ($user->isAdminCabang() && $user->asrama_id !== null);
     }
 
     public function restore(User $user, AnakAsuh $anakAsuh): bool

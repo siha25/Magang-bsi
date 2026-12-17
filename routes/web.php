@@ -19,6 +19,7 @@ use App\Http\Controllers\DokumentasiKegiatanController;
 use App\Http\Controllers\EvaluasiDiniyahController;
 use App\Http\Controllers\KegiatanHarianController;
 use App\Http\Controllers\LandingController;
+use App\Http\Controllers\MustahiqController;
 use App\Http\Controllers\UserController;
 use App\Pusat\Controllers\DashboardController as PusatDashboardController;
 use App\Pusat\Controllers\EvaluasiDiniyahController as PusatEvaluasiDiniyahController;
@@ -213,21 +214,36 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/', [AsramaController::class, 'index'])->name('index')->middleware('role:admin_pusat,admin_cabang,pimpinan_pusat');
         Route::get('/tambah', [AsramaController::class, 'create'])->name('create')->middleware('role:admin_pusat');
         Route::post('/', [AsramaController::class, 'store'])->name('store')->middleware('role:admin_pusat');
-        Route::get('/{asrama}/edit', [AsramaController::class, 'edit'])->name('edit')->middleware('role:admin_pusat');
-        Route::put('/{asrama}', [AsramaController::class, 'update'])->name('update')->middleware('role:admin_pusat');
-        Route::patch('/{asrama}/toggle-status', [AsramaController::class, 'toggleStatus'])->name('toggle-status')->middleware('role:admin_pusat');
+        Route::get('/{asrama}', [AsramaController::class, 'show'])->name('show')->middleware('role:admin_pusat,pimpinan_pusat')->whereNumber('asrama');
+        Route::get('/{asrama}/edit', [AsramaController::class, 'edit'])->name('edit')->middleware('role:admin_pusat')->whereNumber('asrama');
+        Route::put('/{asrama}', [AsramaController::class, 'update'])->name('update')->middleware('role:admin_pusat')->whereNumber('asrama');
+        Route::patch('/{asrama}/toggle-status', [AsramaController::class, 'toggleStatus'])->name('toggle-status')->middleware('role:admin_pusat')->whereNumber('asrama');
+        Route::delete('/{asrama}', [AsramaController::class, 'destroy'])->name('destroy')->middleware('role:admin_pusat')->whereNumber('asrama');
     });
 
     // Modul Data Anak Asuh
     Route::prefix('anak-asuh')->name('anak-asuh.')->group(function () {
         Route::get('/', [AnakAsuhController::class, 'index'])->name('index')->middleware('role:admin_pusat,admin_cabang,pimpinan_pusat');
-        Route::get('/preview-nomor-induk', [AnakAsuhController::class, 'previewNomorInduk'])->name('preview-nomor-induk')->middleware('role:admin_pusat');
-        Route::get('/tambah', [AnakAsuhController::class, 'create'])->name('create')->middleware('role:admin_pusat');
-        Route::post('/', [AnakAsuhController::class, 'store'])->name('store')->middleware('role:admin_pusat');
-        Route::get('/{anakAsuh}/edit', [AnakAsuhController::class, 'edit'])->name('edit')->middleware('role:admin_pusat');
-        Route::put('/{anakAsuh}', [AnakAsuhController::class, 'update'])->name('update')->middleware('role:admin_pusat');
-        Route::delete('/{anakAsuh}', [AnakAsuhController::class, 'destroy'])->name('destroy')->middleware('role:admin_pusat');
-        Route::patch('/{anakAsuh}/toggle-status', [AnakAsuhController::class, 'toggleStatus'])->name('toggle-status')->middleware('role:admin_pusat');
+        Route::get('/export', [AnakAsuhController::class, 'export'])->name('export')->middleware('role:admin_pusat,admin_cabang');
+        Route::get('/preview-nomor-induk', [AnakAsuhController::class, 'previewNomorInduk'])->name('preview-nomor-induk')->middleware('role:admin_pusat,admin_cabang');
+        Route::get('/tambah', [AnakAsuhController::class, 'create'])->name('create')->middleware('role:admin_pusat,admin_cabang');
+        Route::post('/', [AnakAsuhController::class, 'store'])->name('store')->middleware('role:admin_pusat,admin_cabang');
+        Route::get('/{anakAsuh}', [AnakAsuhController::class, 'show'])->name('show')->middleware('role:admin_pusat,admin_cabang,pimpinan_pusat')->whereNumber('anakAsuh');
+        Route::get('/{anakAsuh}/edit', [AnakAsuhController::class, 'edit'])->name('edit')->middleware('role:admin_pusat,admin_cabang')->whereNumber('anakAsuh');
+        Route::put('/{anakAsuh}', [AnakAsuhController::class, 'update'])->name('update')->middleware('role:admin_pusat,admin_cabang')->whereNumber('anakAsuh');
+        Route::delete('/{anakAsuh}', [AnakAsuhController::class, 'destroy'])->name('destroy')->middleware('role:admin_pusat,admin_cabang')->whereNumber('anakAsuh');
+    });
+
+    // Modul Data Mustahiq (Admin Pendik & Semua Cabang)
+    Route::prefix('mustahiq')->name('mustahiq.')->middleware('role:admin_pusat,admin_cabang')->group(function () {
+        Route::get('/', [MustahiqController::class, 'index'])->name('index');
+        Route::get('/export', [MustahiqController::class, 'export'])->name('export');
+        Route::get('/preview-nomor-induk', [MustahiqController::class, 'previewNomorInduk'])->name('preview-nomor-induk');
+        Route::get('/tambah', [MustahiqController::class, 'create'])->name('create');
+        Route::post('/', [MustahiqController::class, 'store'])->name('store');
+        Route::get('/{mustahiq}', [MustahiqController::class, 'show'])->name('show')->whereNumber('mustahiq');
+        Route::get('/{mustahiq}/edit', [MustahiqController::class, 'edit'])->name('edit')->whereNumber('mustahiq');
+        Route::put('/{mustahiq}', [MustahiqController::class, 'update'])->name('update')->whereNumber('mustahiq');
     });
 
     // Modul Kegiatan Harian

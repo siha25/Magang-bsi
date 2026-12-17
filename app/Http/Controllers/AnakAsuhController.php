@@ -6,13 +6,16 @@ use App\Http\Requests\StoreAnakAsuhRequest;
 use App\Http\Requests\UpdateAnakAsuhRequest;
 use App\Models\AnakAsuh;
 use App\Models\Asrama;
+use App\Services\CsvExportService;
 use App\Services\NomorIndukGenerator;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AnakAsuhController extends Controller
 {
@@ -23,10 +26,118 @@ class AnakAsuhController extends Controller
     {
         $this->authorize('viewAny', AnakAsuh::class);
 
+        $filtered = $this->buildFilteredQuery($request);
+        $query = $filtered['query'];
+        $cari = $filtered['cari'];
+        $asramaId = $filtered['asramaId'];
+        $jenjang = $filtered['jenjang'];
+        $status = $filtered['status'];
+        $statusAnak = $filtered['statusAnak'];
+        $isAdminCabang = $filtered['isAdminCabang'];
+        $assignedAsramaId = $filtered['assignedAsramaId'];
+
+        $anakAsuhs = $query->latest()->paginate(10)->withQueryString();
+
+        $statsQuery = AnakAsuh::query()->when(
+            $isAdminCabang,
+            fn ($query) => $query->where('asrama_id', $assignedAsramaId ?? 0)
+        );
+        $stats = [
+            'total' => (clone $statsQuery)->count(),
+            'aktif' => (clone $statsQuery)->where('status_aktif', true)->count(),
+            'nonaktif' => (clone $statsQuery)->where('status_aktif', false)->count(),
+            'total_sd' => (clone $statsQuery)->where('jenjang_pendidikan', 'SD')->count(),
+            'total_smp' => (clone $statsQuery)->where('jenjang_pendidikan', 'SMP')->count(),
+            'total_sma' => (clone $statsQuery)->where('jenjang_pendidikan', 'SMA')->count(),
+        ];
+
+        $asramas = Asrama::query()
+            ->when($isAdminCabang, fn ($query) => $query->where('id', $assignedAsramaId ?? 0))
+            ->orderBy('nama_asrama')
+            ->get(['id', 'nama_asrama', 'kode_asrama']);
+
+        return view('anak-asuh.index', compact(
+            'anakAsuhs',
+            'stats',
+            'asramas',
+            'cari',
+            'asramaId',
+            'jenjang',
+            'status',
+            'statusAnak'
+        ));
+    }
+
+    /**
+     * Mengekspor data anak asuh sesuai filter ke file CSV.
+     */
+    public function export(Request $request, CsvExportService $csvExporter): StreamedResponse
+    {
+        $this->authorize('export', AnakAsuh::class);
+
+        $filtered = $this->buildFilteredQuery($request);
+        $records = $filtered['query']->latest()->get();
+
+        $headers = [
+            'No',
+            'Nomor Induk',
+            'Nama Lengkap',
+            'Jenis Kelamin',
+            'Tempat Lahir',
+            'Tanggal Lahir',
+            'Alamat Tempat Tinggal',
+            'Nama Ayah',
+            'Nama Ibu',
+            'Status Anak',
+            'Asrama',
+            'Kode Asrama',
+            'Jenjang Pendidikan',
+            'Kelas',
+            'Tanggal Masuk',
+            'Tahun Keluar',
+            'Status Keaktifan',
+        ];
+
+        $rows = [];
+        foreach ($records as $index => $anak) {
+            $rows[] = [
+                $index + 1,
+                $anak->nomor_induk,
+                $anak->nama_lengkap,
+                $anak->jenis_kelamin_label,
+                $anak->tempat_lahir ?: '-',
+                $anak->tanggal_lahir ? $anak->tanggal_lahir->format('d/m/Y') : '-',
+                $anak->alamat ?: '-',
+                $anak->nama_ayah ?: '-',
+                $anak->nama_ibu ?: '-',
+                $anak->status_anak ?: '-',
+                $anak->asrama?->nama_asrama ?? '-',
+                $anak->asrama?->kode_asrama ?? '-',
+                $anak->jenjang_pendidikan ?: '-',
+                $anak->kelas ?: '-',
+                $anak->tanggal_masuk ? $anak->tanggal_masuk->format('d/m/Y') : '-',
+                $anak->tahun_keluar ? (string) $anak->tahun_keluar : '-',
+                $anak->status_aktif ? 'Aktif' : 'Nonaktif',
+            ];
+        }
+
+        $filename = 'data-anak-asuh-'.now()->format('Ymd-His').'.csv';
+
+        return $csvExporter->streamDownload($filename, $headers, $rows);
+    }
+
+    /**
+     * Membangun query filter anak asuh yang digunakan oleh halaman daftar dan ekspor.
+     *
+     * @return array{query: Builder<AnakAsuh>, cari: string, asramaId: mixed, jenjang: string, status: string, statusAnak: string, isAdminCabang: bool, assignedAsramaId: ?int}
+     */
+    protected function buildFilteredQuery(Request $request): array
+    {
         $cari = $request->string('cari')->trim()->toString();
         $asramaId = $request->input('asrama_id');
         $jenjang = $request->string('jenjang')->trim()->toString();
         $status = $request->string('status')->trim()->toString();
+        $statusAnak = $request->string('status_anak')->trim()->toString();
         $isAdminCabang = $request->user()->isAdminCabang();
         $assignedAsramaId = $isAdminCabang ? $request->user()->asrama_id : null;
 
@@ -61,45 +172,34 @@ class AnakAsuhController extends Controller
             $status = '';
         }
 
-        $anakAsuhs = $query->latest()->paginate(10)->withQueryString();
+        if (in_array($statusAnak, AnakAsuh::STATUS_ANAK_OPTIONS, true)) {
+            $query->where('status_anak', $statusAnak);
+        } else {
+            $statusAnak = '';
+        }
 
-        $statsQuery = AnakAsuh::query()->when(
-            $isAdminCabang,
-            fn ($query) => $query->where('asrama_id', $assignedAsramaId ?? 0)
-        );
-        $stats = [
-            'total' => (clone $statsQuery)->count(),
-            'aktif' => (clone $statsQuery)->where('status_aktif', true)->count(),
-            'nonaktif' => (clone $statsQuery)->where('status_aktif', false)->count(),
-            'total_sd' => (clone $statsQuery)->where('jenjang_pendidikan', 'SD')->count(),
-            'total_smp' => (clone $statsQuery)->where('jenjang_pendidikan', 'SMP')->count(),
-            'total_sma' => (clone $statsQuery)->where('jenjang_pendidikan', 'SMA')->count(),
+        return [
+            'query' => $query,
+            'cari' => $cari,
+            'asramaId' => $asramaId,
+            'jenjang' => $jenjang,
+            'status' => $status,
+            'statusAnak' => $statusAnak,
+            'isAdminCabang' => $isAdminCabang,
+            'assignedAsramaId' => $assignedAsramaId,
         ];
-
-        $asramas = Asrama::query()
-            ->when($isAdminCabang, fn ($query) => $query->where('id', $assignedAsramaId ?? 0))
-            ->orderBy('nama_asrama')
-            ->get(['id', 'nama_asrama', 'kode_asrama']);
-
-        return view('anak-asuh.index', compact(
-            'anakAsuhs',
-            'stats',
-            'asramas',
-            'cari',
-            'asramaId',
-            'jenjang',
-            'status'
-        ));
     }
 
     /**
      * Menampilkan formulir pendaftaran anak asuh baru.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
         $this->authorize('create', AnakAsuh::class);
 
+        $user = $request->user();
         $asramas = Asrama::where('status_aktif', true)
+            ->when($user?->isAdminCabang(), fn ($q) => $q->where('id', $user->asrama_id ?? 0))
             ->orderBy('nama_asrama')
             ->get();
 
@@ -173,16 +273,33 @@ class AnakAsuhController extends Controller
     }
 
     /**
+     * Menampilkan halaman detail informasi lengkap anak asuh.
+     */
+    public function show(AnakAsuh $anakAsuh): View
+    {
+        $this->authorize('view', $anakAsuh);
+
+        $anakAsuh->load('asrama');
+
+        return view('anak-asuh.show', compact('anakAsuh'));
+    }
+
+    /**
      * Menampilkan formulir edit data anak asuh.
      */
-    public function edit(AnakAsuh $anakAsuh): View
+    public function edit(Request $request, AnakAsuh $anakAsuh): View
     {
         $this->authorize('update', $anakAsuh);
 
-        $asramas = Asrama::where('status_aktif', true)
-            ->orWhere('id', $anakAsuh->asrama_id)
-            ->orderBy('nama_asrama')
-            ->get();
+        $user = $request->user();
+        if ($user?->isAdminCabang()) {
+            $asramas = Asrama::where('id', $user->asrama_id ?? 0)->get();
+        } else {
+            $asramas = Asrama::where('status_aktif', true)
+                ->orWhere('id', $anakAsuh->asrama_id)
+                ->orderBy('nama_asrama')
+                ->get();
+        }
 
         return view('anak-asuh.edit', compact('anakAsuh', 'asramas'));
     }
@@ -222,22 +339,5 @@ class AnakAsuhController extends Controller
         return redirect()
             ->route('anak-asuh.index')
             ->with('success', "Data anak asuh '{$nama}' ({$nomor}) berhasil dihapus.");
-    }
-
-    /**
-     * Mengaktifkan atau menonaktifkan status anak asuh via metode PATCH.
-     */
-    public function toggleStatus(AnakAsuh $anakAsuh): RedirectResponse
-    {
-        $this->authorize('update', $anakAsuh);
-
-        $statusBaru = ! $anakAsuh->status_aktif;
-        $anakAsuh->update(['status_aktif' => $statusBaru]);
-
-        $statusTeks = $statusBaru ? 'diaktifkan kembali' : 'dinonaktifkan';
-
-        return redirect()
-            ->back()
-            ->with('success', "Status anak asuh '{$anakAsuh->nama_lengkap}' berhasil {$statusTeks}.");
     }
 }

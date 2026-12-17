@@ -45,7 +45,7 @@
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
 
         {{-- 1. Jumlah Anak Asuh yang Aktif --}}
-        <a href="{{ route('cabang.santri.index') }}" class="group block bg-white rounded-2xl p-5 border border-emerald-100/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all">
+        <a href="{{ route('anak-asuh.index') }}" class="group block bg-white rounded-2xl p-5 border border-emerald-100/90 shadow-xs hover:border-emerald-300 hover:shadow-md transition-all">
             <div class="flex items-center justify-between">
                 <div>
                     <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1 group-hover:text-emerald-700 transition-colors">

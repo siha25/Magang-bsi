@@ -9,6 +9,23 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AnakAsuh extends Model
 {
+    public const STATUS_ANAK_YATIM = 'Yatim';
+
+    public const STATUS_ANAK_PIATU = 'Piatu';
+
+    public const STATUS_ANAK_DHUAFA = 'Dhuafa';
+
+    /**
+     * Daftar pilihan status anak yang valid.
+     *
+     * @var list<string>
+     */
+    public const STATUS_ANAK_OPTIONS = [
+        self::STATUS_ANAK_YATIM,
+        self::STATUS_ANAK_PIATU,
+        self::STATUS_ANAK_DHUAFA,
+    ];
+
     /**
      * Nama tabel database yang terkait dengan model.
      *
@@ -29,9 +46,14 @@ class AnakAsuh extends Model
         'jenis_kelamin',
         'tempat_lahir',
         'tanggal_lahir',
+        'alamat',
+        'nama_ayah',
+        'nama_ibu',
+        'status_anak',
         'jenjang_pendidikan',
         'kelas',
         'tanggal_masuk',
+        'tahun_keluar',
         'status_aktif',
         'catatan',
     ];
@@ -47,6 +69,7 @@ class AnakAsuh extends Model
             'nomor_urut' => 'integer',
             'tanggal_lahir' => 'date',
             'tanggal_masuk' => 'date',
+            'tahun_keluar' => 'integer',
             'status_aktif' => 'boolean',
         ];
     }

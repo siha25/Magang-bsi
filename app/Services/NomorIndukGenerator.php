@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\AnakAsuh;
+use App\Models\Mustahiq;
 use Carbon\Carbon;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Schema;
@@ -81,13 +82,17 @@ class NomorIndukGenerator
     }
 
     /**
-     * Dapatkan nomor urut global berikutnya berdasarkan MAX(urutan) + 1 dari seluruh data anak asuh.
+     * Dapatkan nomor urut global berikutnya berdasarkan MAX(urutan) + 1 dari tabel target.
      * BUKAN menggunakan count() dan tidak direset per tahun agar urutan terus berlanjut meski tahun masuk berbeda atau ada data yang dihapus.
+     *
+     * @param  class-string<AnakAsuh|Mustahiq>  $modelClass
      */
-    public function getNextUrutan(bool $withLock = false): int
+    public function getNextUrutan(bool $withLock = false, string $modelClass = AnakAsuh::class): int
     {
-        // 1. Periksa nomor_induk seluruh anak asuh yang berformat *-NNN di bagian akhir
-        $indukQuery = AnakAsuh::query();
+        $tableName = (new $modelClass)->getTable();
+
+        // 1. Periksa nomor_induk seluruh entitas pada tabel target yang berformat *-NNN di bagian akhir
+        $indukQuery = $modelClass::query();
 
         if ($withLock) {
             $indukQuery->lockForUpdate();
@@ -103,10 +108,10 @@ class NomorIndukGenerator
             }
         }
 
-        // 2. Periksa juga kolom nomor_urut bila tersedia pada tabel anak_asuh
+        // 2. Periksa juga kolom nomor_urut bila tersedia pada tabel target
         $maxFromCol = 0;
-        if (Schema::hasColumn('anak_asuh', 'nomor_urut')) {
-            $colQuery = AnakAsuh::query();
+        if (Schema::hasColumn($tableName, 'nomor_urut')) {
+            $colQuery = $modelClass::query();
 
             if ($withLock) {
                 $colQuery->lockForUpdate();
@@ -121,17 +126,18 @@ class NomorIndukGenerator
     /**
      * Buat pratinjau nomor induk untuk kebutuhan antarmuka (frontend).
      *
+     * @param  class-string<AnakAsuh|Mustahiq>  $modelClass
      * @return array{nomor_induk: string, nomor_urut: int, tahun: int, inisial: string}
      */
-    public function preview(string $namaLengkap, string|DateTimeInterface $tanggalMasuk): array
+    public function preview(string $namaLengkap, string|DateTimeInterface $tanggalMasuk, string $modelClass = AnakAsuh::class): array
     {
         $inisial = $this->extractInisialNama($namaLengkap);
         [$tahunPenuh] = $this->extractTahunMasuk($tanggalMasuk);
 
-        $nextUrut = $this->getNextUrutan(false);
+        $nextUrut = $this->getNextUrutan(false, $modelClass);
         $nomorInduk = $this->formatNomorInduk($inisial, $tahunPenuh, $nextUrut);
 
-        while (AnakAsuh::where('nomor_induk', $nomorInduk)->exists()) {
+        while ($modelClass::where('nomor_induk', $nomorInduk)->exists()) {
             $nextUrut++;
             $nomorInduk = $this->formatNomorInduk($inisial, $tahunPenuh, $nextUrut);
         }
@@ -148,18 +154,19 @@ class NomorIndukGenerator
      * Hitung ulang dan pastikan nomor induk final aman dari race condition (locking transaksi server).
      * Nilai dari browser tidak dipercaya, nomor dihitung langsung di dalam transaksi database.
      *
+     * @param  class-string<AnakAsuh|Mustahiq>  $modelClass
      * @return array{nomor_induk: string, nomor_urut: int}
      */
-    public function generateForCreation(string $namaLengkap, string|DateTimeInterface $tanggalMasuk): array
+    public function generateForCreation(string $namaLengkap, string|DateTimeInterface $tanggalMasuk, string $modelClass = AnakAsuh::class): array
     {
         $inisial = $this->extractInisialNama($namaLengkap);
         [$tahunPenuh] = $this->extractTahunMasuk($tanggalMasuk);
 
-        $nextUrut = $this->getNextUrutan(true);
+        $nextUrut = $this->getNextUrutan(true, $modelClass);
         $nomorInduk = $this->formatNomorInduk($inisial, $tahunPenuh, $nextUrut);
 
         // Safety loop ganda: jika nomor induk masih bentrok, increment urutan hingga benar-benar unik
-        while (AnakAsuh::where('nomor_induk', $nomorInduk)->exists()) {
+        while ($modelClass::where('nomor_induk', $nomorInduk)->exists()) {
             $nextUrut++;
             $nomorInduk = $this->formatNomorInduk($inisial, $tahunPenuh, $nextUrut);
         }

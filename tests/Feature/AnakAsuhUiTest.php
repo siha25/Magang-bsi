@@ -28,7 +28,7 @@ class AnakAsuhUiTest extends TestCase
      * - Header tidak memuat tombol 'close'
      * - Kartu statistik menggunakan istilah 'Anak Asuh' dan bukan 'Santri'
      * - Filter bar memuat pencarian, filter asrama, jenjang, status, tombol Terapkan
-     * - Tombol Edit dan Nonaktifkan/Aktifkan memiliki styling yang rapi
+     * - Tombol Detail dan Edit memiliki styling yang rapi
      */
     public function test_anak_asuh_index_ui_elements(): void
     {

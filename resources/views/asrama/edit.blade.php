@@ -61,9 +61,16 @@
             @method('PUT')
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                {{-- Kode Asrama (Field terpisah, tetap) --}}
                 <div class="space-y-1.5">
-                    <p class="block text-xs font-bold uppercase tracking-wider text-slate-700">Kode Asrama</p>
-                    <p class="rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 font-mono text-xs font-semibold text-slate-700">{{ $asrama->kode_asrama }}</p>
+                    <label for="kode_asrama_display" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Kode Asrama <span class="text-xs font-normal text-slate-400 lowercase">(tetap)</span>
+                    </label>
+                    <input type="text"
+                           id="kode_asrama_display"
+                           value="{{ $asrama->kode_asrama }}"
+                           readonly
+                           class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-100 text-slate-700 border border-slate-200 rounded-xl focus:outline-none cursor-not-allowed font-mono font-semibold">
                     <p class="text-[11px] text-slate-400">Kode dibuat otomatis dan tidak dapat diubah.</p>
                 </div>
 

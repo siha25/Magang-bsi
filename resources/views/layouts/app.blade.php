@@ -68,13 +68,21 @@
              aria-hidden="true"></div>
 
         {{-- Komponen Sidebar Navigasi Kiri --}}
-        @include('layouts.partials.sidebar')
+        @if(auth()->user()?->isAdminCabang())
+            @include('cabang.layout.partials.sidebar')
+        @else
+            @include('layouts.partials.sidebar')
+        @endif
 
         {{-- Konten Utama Halaman --}}
         <div class="flex-1 flex flex-col min-w-0 min-h-screen overflow-x-hidden">
 
             {{-- Komponen Navbar Atas --}}
-            @include('layouts.partials.navbar')
+            @if(auth()->user()?->isAdminCabang())
+                @include('cabang.layout.partials.navbar')
+            @else
+                @include('layouts.partials.navbar')
+            @endif
 
             {{-- Area Konten Halaman --}}
             <main class="flex-1 p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8 max-w-7xl w-full mx-auto">
@@ -149,6 +157,38 @@
         document.addEventListener('click', function (e) {
             if (!e.target.closest('#notification-wrapper')) {
                 document.getElementById('notif-menu')?.classList.add('hidden');
+            }
+            const userWrapper = document.getElementById('user-wrapper');
+            if (userWrapper && !userWrapper.contains(e.target)) {
+                toggleUserMenu(false);
+            }
+        });
+
+        function toggleUserMenu(force) {
+            const menu = document.getElementById('user-menu');
+            const btn = document.getElementById('user-btn');
+            const chevron = document.getElementById('user-chevron');
+            if (!menu) return;
+
+            const isOpen = (typeof force === 'boolean') ? force : menu.classList.contains('hidden');
+            if (isOpen) {
+                menu.classList.remove('hidden');
+                chevron?.classList.add('rotate-180');
+                btn?.setAttribute('aria-expanded', 'true');
+            } else {
+                menu.classList.add('hidden');
+                chevron?.classList.remove('rotate-180');
+                btn?.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                const menu = document.getElementById('user-menu');
+                if (menu && !menu.classList.contains('hidden')) {
+                    toggleUserMenu(false);
+                    document.getElementById('user-btn')?.focus();
+                }
             }
         });
     </script>

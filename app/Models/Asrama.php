@@ -87,6 +87,16 @@ class Asrama extends Model
     }
 
     /**
+     * Relasi ke data mustahiq yang bernaung di asrama ini.
+     *
+     * @return HasMany<Mustahiq, $this>
+     */
+    public function mustahiq(): HasMany
+    {
+        return $this->hasMany(Mustahiq::class, 'asrama_id');
+    }
+
+    /**
      * Relasi ke data pengguna (pengurus/admin) yang bertugas di asrama ini.
      *
      * @return HasMany<User, $this>

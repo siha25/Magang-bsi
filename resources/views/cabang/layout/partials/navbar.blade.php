@@ -16,6 +16,10 @@
             $headerTitle = __('Pengetahuan Diniyah');
         } elseif (request()->routeIs('cabang.santri.*')) {
             $headerTitle = __('Data Santri');
+        } elseif (request()->routeIs('anak-asuh.*')) {
+            $headerTitle = __('Data Anak Asuh');
+        } elseif (request()->routeIs('mustahiq.*')) {
+            $headerTitle = __('Data Mustahiq');
         } else {
             $headerTitle = trim($__env->yieldContent('title', __('Cabang')));
         }

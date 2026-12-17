@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    {{-- Pesan Notifikasi Berhasil (Flash Message) --}}
+    {{-- Pesan Notifikasi Berhasil / Gagal (Flash Message) --}}
     @if(session('success'))
     <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3 shadow-xs">
         <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -40,6 +40,17 @@
         </svg>
         <div class="flex-1 text-xs sm:text-sm font-medium">
             {{ session('success') }}
+        </div>
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3 shadow-xs">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="flex-1 text-xs sm:text-sm font-medium">
+            {{ session('error') }}
         </div>
     </div>
     @endif
@@ -151,44 +162,45 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
-                        <th class="py-3.5 px-4 sm:px-6">Kode & Nama Asrama</th>
-                        <th class="py-3.5 px-4">Wilayah</th>
-                        <th class="py-3.5 px-4">Penanggung Jawab</th>
-                        <th class="py-3.5 px-4">Kontak Telepon</th>
-                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
-                        <th class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">Aksi</th>
+                        <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Kode Asrama</th>
+                        <th class="py-3.5 px-4 min-w-[160px]">Nama Asrama</th>
+                        <th class="py-3.5 px-4 whitespace-nowrap">Wilayah</th>
+                        <th class="py-3.5 px-4 min-w-[220px]">Alamat</th>
+                        <th class="py-3.5 px-4 min-w-[150px]">Penanggung Jawab</th>
+                        <th class="py-3.5 px-4 sm:px-6 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-xs">
                     @forelse($asramas as $asrama)
                     <tr class="hover:bg-emerald-50/30 transition-colors">
-                        
-                        {{-- Kode & Nama Asrama --}}
-                        <td class="py-4 px-4 sm:px-6">
-                            <div class="flex items-center gap-3">
-                                <div class="w-9 h-9 rounded-xl {{ $asrama->status_aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-400' }} flex items-center justify-center font-bold text-xs shrink-0">
-                                    {{ substr($asrama->kode_asrama, 0, 3) }}
-                                </div>
-                                <div>
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-1.5 py-0.5 rounded">
-                                            {{ $asrama->kode_asrama }}
-                                        </span>
-                                    </div>
-                                    <span class="font-bold text-slate-900 block mt-1 text-sm">
-                                        {{ $asrama->nama_asrama }}
+
+                        {{-- Kode Asrama --}}
+                        <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
+                            <div class="flex flex-col items-start gap-1.5">
+                                <span class="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded">
+                                    {{ $asrama->kode_asrama }}
+                                </span>
+                                @if($asrama->status_aktif)
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Aktif
                                     </span>
-                                    @if($asrama->alamat)
-                                        <span class="text-[11px] text-slate-400 block line-clamp-1 mt-0.5" title="{{ $asrama->alamat }}">
-                                            {{ $asrama->alamat }}
-                                        </span>
-                                    @endif
-                                </div>
+                                @else
+                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Nonaktif
+                                    </span>
+                                @endif
                             </div>
                         </td>
 
-                        {{-- Wilayah --}}
+                        {{-- Nama Asrama --}}
                         <td class="py-4 px-4">
+                            <span class="font-bold text-slate-900 block text-sm">
+                                {{ $asrama->nama_asrama }}
+                            </span>
+                        </td>
+
+                        {{-- Wilayah --}}
+                        <td class="py-4 px-4 whitespace-nowrap">
                             @if($asrama->wilayah)
                                 <span class="font-medium text-slate-700">{{ $asrama->wilayah }}</span>
                             @else
@@ -196,75 +208,52 @@
                             @endif
                         </td>
 
+                        {{-- Alamat --}}
+                        <td class="py-4 px-4 text-slate-600">
+                            @if($asrama->alamat)
+                                <p class="line-clamp-2 leading-relaxed max-w-xs" title="{{ $asrama->alamat }}">{{ $asrama->alamat }}</p>
+                            @else
+                                <span class="text-slate-400 italic">-</span>
+                            @endif
+                        </td>
+
                         {{-- Penanggung Jawab --}}
                         <td class="py-4 px-4">
                             @if($asrama->penanggung_jawab)
                                 <span class="font-semibold text-slate-800 block">{{ $asrama->penanggung_jawab }}</span>
-                                <span class="text-[11px] text-slate-400">Kepala Asrama</span>
+                                @if($asrama->nomor_telepon)
+                                    <span class="text-[11px] font-mono text-slate-400 block mt-0.5">{{ $asrama->nomor_telepon }}</span>
+                                @endif
                             @else
                                 <span class="text-slate-400 italic">Belum ditentukan</span>
                             @endif
                         </td>
 
-                        {{-- Nomor Telepon --}}
-                        <td class="py-4 px-4 font-mono text-slate-600">
-                            @if($asrama->nomor_telepon)
-                                <a href="tel:{{ $asrama->nomor_telepon }}" class="hover:text-emerald-700 transition-colors">
-                                    {{ $asrama->nomor_telepon }}
-                                </a>
-                            @else
-                                <span class="text-slate-400 italic font-sans">-</span>
-                            @endif
-                        </td>
-
-                        {{-- Status Aktif / Nonaktif --}}
-                        <td class="py-4 px-4 text-center">
-                            @if($asrama->status_aktif)
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                    Aktif
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                                    Nonaktif
-                                </span>
-                            @endif
-                        </td>
-
-                        {{-- Aksi (Edit & Toggle Status) --}}
-                        <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
-                            <div class="flex items-center justify-end gap-2">
-                                {{-- Tombol Edit --}}
-                                <a href="{{ route('asrama.edit', $asrama) }}" 
-                                   class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 border border-emerald-200 transition-colors"
-                                   title="Edit Data Asrama">
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        {{-- Aksi (Detail & Edit) --}}
+                        <td class="py-4 px-4 sm:px-6 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center gap-2">
+                                {{-- Tombol Detail --}}
+                                <a href="{{ route('asrama.show', $asrama) }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition-colors"
+                                   title="Lihat Detail Asrama">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                     </svg>
-                                    <span>Edit</span>
+                                    <span>Detail</span>
                                 </a>
 
-                                {{-- Tombol Toggle Status (Aktif / Nonaktif) --}}
-                                <form method="POST" action="{{ route('asrama.toggle-status', $asrama) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status asrama {{ $asrama->nama_asrama }} menjadi {{ $asrama->status_aktif ? 'NONAKTIF' : 'AKTIF' }}?')">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" 
-                                            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold {{ $asrama->status_aktif ? 'text-orange-700 hover:bg-orange-50 border border-orange-200' : 'text-emerald-700 hover:bg-emerald-50 border border-emerald-200' }} transition-colors"
-                                            title="{{ $asrama->status_aktif ? 'Nonaktifkan Asrama' : 'Aktifkan Asrama' }}">
-                                        @if($asrama->status_aktif)
-                                            <svg class="w-3.5 h-3.5 text-orange-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                            </svg>
-                                            <span>Nonaktifkan</span>
-                                        @else
-                                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            <span>Aktifkan</span>
-                                        @endif
-                                    </button>
-                                </form>
+                                @if(auth()->user()?->isAdminPusat())
+                                    {{-- Tombol Edit --}}
+                                    <a href="{{ route('asrama.edit', $asrama) }}"
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-2xs transition-colors"
+                                       title="Edit Data Asrama">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        <span>Edit</span>
+                                    </a>
+                                @endif
                             </div>
                         </td>
                     </tr>

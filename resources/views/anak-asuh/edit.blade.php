@@ -229,6 +229,76 @@
                     @enderror
                 </div>
 
+                {{-- Tahun Keluar --}}
+                <div class="space-y-1.5">
+                    <label for="tahun_keluar" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Tahun Keluar
+                    </label>
+                    <input type="number"
+                           id="tahun_keluar"
+                           name="tahun_keluar"
+                           min="1990"
+                           max="{{ (int) date('Y') + 5 }}"
+                           step="1"
+                           value="{{ old('tahun_keluar', $anakAsuh->tahun_keluar) }}"
+                           placeholder="Contoh: {{ date('Y') }} (kosongkan jika aktif)"
+                           class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 border @error('tahun_keluar') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror rounded-xl focus:outline-none focus:ring-2 transition-all font-mono">
+                    <p class="text-[11px] text-slate-400">Diisi format 4 digit tahun apabila anak asuh sudah keluar dari asrama.</p>
+                    @error('tahun_keluar')
+                        <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Nama Ayah --}}
+                <div class="space-y-1.5">
+                    <label for="nama_ayah" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Nama Ayah
+                    </label>
+                    <input type="text"
+                           id="nama_ayah"
+                           name="nama_ayah"
+                           value="{{ old('nama_ayah', $anakAsuh->nama_ayah) }}"
+                           placeholder="Masukkan nama lengkap ayah kandung"
+                           class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 border @error('nama_ayah') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror rounded-xl focus:outline-none focus:ring-2 transition-all">
+                    @error('nama_ayah')
+                        <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Nama Ibu --}}
+                <div class="space-y-1.5">
+                    <label for="nama_ibu" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Nama Ibu
+                    </label>
+                    <input type="text"
+                           id="nama_ibu"
+                           name="nama_ibu"
+                           value="{{ old('nama_ibu', $anakAsuh->nama_ibu) }}"
+                           placeholder="Masukkan nama lengkap ibu kandung"
+                           class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 border @error('nama_ibu') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror rounded-xl focus:outline-none focus:ring-2 transition-all">
+                    @error('nama_ibu')
+                        <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Status Anak --}}
+                <div class="space-y-1.5">
+                    <label for="status_anak" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Status Anak
+                    </label>
+                    <select id="status_anak"
+                            name="status_anak"
+                            class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 border @error('status_anak') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror rounded-xl focus:outline-none focus:ring-2 transition-all">
+                        <option value="">-- Pilih Status Anak --</option>
+                        <option value="Yatim" {{ old('status_anak', $anakAsuh->status_anak) === 'Yatim' ? 'selected' : '' }}>Yatim</option>
+                        <option value="Piatu" {{ old('status_anak', $anakAsuh->status_anak) === 'Piatu' ? 'selected' : '' }}>Piatu</option>
+                        <option value="Dhuafa" {{ old('status_anak', $anakAsuh->status_anak) === 'Dhuafa' ? 'selected' : '' }}>Dhuafa</option>
+                    </select>
+                    @error('status_anak')
+                        <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 {{-- Status Aktif --}}
                 <div class="space-y-1.5">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -251,6 +321,21 @@
                         <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
                     @enderror
                 </div>
+            </div>
+
+            {{-- Alamat Tempat Tinggal --}}
+            <div class="space-y-1.5">
+                <label for="alamat" class="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Alamat Tempat Tinggal
+                </label>
+                <textarea id="alamat"
+                          name="alamat"
+                          rows="2"
+                          placeholder="Masukkan alamat tempat tinggal asal / keluarga anak asuh..."
+                          class="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/70 focus:bg-white text-slate-900 border @error('alamat') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-slate-200 focus:border-emerald-500 focus:ring-emerald-500/20 @enderror rounded-xl focus:outline-none focus:ring-2 transition-all">{{ old('alamat', $anakAsuh->alamat) }}</textarea>
+                @error('alamat')
+                    <p class="text-xs text-rose-600 font-medium">{{ $message }}</p>
+                @enderror
             </div>
 
             {{-- Catatan --}}

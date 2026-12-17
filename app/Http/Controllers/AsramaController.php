@@ -72,11 +72,13 @@ class AsramaController extends Controller
     /**
      * Menampilkan formulir penambahan asrama baru.
      */
-    public function create(): View
+    public function create(AsramaCodeGenerator $codeGenerator): View
     {
         abort_unless(Auth::user()?->isAdminPusat(), 403, 'Hanya Admin Pusat yang dapat menambah asrama.');
 
-        return view('asrama.create');
+        $nextKodeAsrama = $codeGenerator->peekNext();
+
+        return view('asrama.create', compact('nextKodeAsrama'));
     }
 
     /**
@@ -100,6 +102,21 @@ class AsramaController extends Controller
         return redirect()
             ->route('asrama.index')
             ->with('success', "Asrama '{$asrama->nama_asrama}' ({$asrama->kode_asrama}) berhasil ditambahkan.");
+    }
+
+    /**
+     * Menampilkan halaman detail informasi lengkap asrama.
+     */
+    public function show(Asrama $asrama): View
+    {
+        if (Auth::user()?->isAdminCabang()) {
+            abort(403, 'Admin Cabang tidak memiliki izin untuk melihat detail asrama.');
+        }
+
+        $asrama->loadCount(['anakAsuh', 'users', 'kegiatanHarian'])
+            ->load(['anakAsuh' => fn ($query) => $query->orderBy('nama_lengkap')]);
+
+        return view('asrama.show', compact('asrama'));
     }
 
     /**
@@ -144,5 +161,36 @@ class AsramaController extends Controller
         return redirect()
             ->back()
             ->with('success', "Asrama '{$asrama->nama_asrama}' berhasil {$statusTeks}.");
+    }
+
+    /**
+     * Menghapus data asrama secara aman jika belum memiliki relasi operasional.
+     */
+    public function destroy(Asrama $asrama): RedirectResponse
+    {
+        abort_unless(Auth::user()?->isAdminPusat(), 403, 'Hanya Admin Pusat yang dapat menghapus asrama.');
+
+        if (
+            $asrama->anakAsuh()->exists()
+            || $asrama->mustahiq()->exists()
+            || $asrama->users()->exists()
+            || $asrama->kegiatanHarian()->exists()
+            || $asrama->evaluasiDiniyah()->exists()
+        ) {
+            return redirect()
+                ->back()
+                ->with('error', "Asrama '{$asrama->nama_asrama}' tidak dapat dihapus karena masih memiliki data anak asuh, mustahiq, akun pengurus, atau riwayat kegiatan/evaluasi terkait.");
+        }
+
+        $namaAsrama = $asrama->nama_asrama;
+        $kodeAsrama = $asrama->kode_asrama;
+
+        DB::transaction(static function () use ($asrama): void {
+            $asrama->delete();
+        });
+
+        return redirect()
+            ->route('asrama.index')
+            ->with('success', "Asrama '{$namaAsrama}' ({$kodeAsrama}) berhasil dihapus.");
     }
 }

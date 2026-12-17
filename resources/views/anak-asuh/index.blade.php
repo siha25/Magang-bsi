@@ -21,8 +21,18 @@
             </p>
         </div>
 
-        @if(auth()->user()?->isAdminPusat())
-        <div>
+        @if(auth()->user()?->can('create', \App\Models\AnakAsuh::class))
+        <div class="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+            @can('export', \App\Models\AnakAsuh::class)
+            <a href="{{ route('anak-asuh.export', request()->query()) }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-emerald-600/20 transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Unduh CSV (Excel)</span>
+            </a>
+            @endcan
+
             <a href="{{ route('anak-asuh.create') }}" 
                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -34,7 +44,7 @@
         @endif
     </div>
 
-    {{-- Pesan Notifikasi Berhasil (Flash Message) --}}
+    {{-- Pesan Notifikasi Berhasil / Gagal (Flash Message) --}}
     @if(session('success'))
     <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start gap-3 shadow-xs">
         <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -42,6 +52,17 @@
         </svg>
         <div class="flex-1 text-xs sm:text-sm font-medium">
             {{ session('success') }}
+        </div>
+    </div>
+    @endif
+
+    @if(session('error'))
+    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3 shadow-xs">
+        <svg class="w-5 h-5 text-rose-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <div class="flex-1 text-xs sm:text-sm font-medium">
+            {{ session('error') }}
         </div>
     </div>
     @endif
@@ -146,17 +167,28 @@
                         </select>
                     </div>
 
-                    {{-- 4. Filter Status --}}
+                    {{-- 4. Filter Status Anak --}}
+                    <div class="min-w-[145px]">
+                        <select name="status_anak"
+                                class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
+                            <option value="" {{ empty($statusAnak) ? 'selected' : '' }}>Semua Status</option>
+                            <option value="Yatim" {{ ($statusAnak ?? '') === 'Yatim' ? 'selected' : '' }}>Yatim</option>
+                            <option value="Piatu" {{ ($statusAnak ?? '') === 'Piatu' ? 'selected' : '' }}>Piatu</option>
+                            <option value="Dhuafa" {{ ($statusAnak ?? '') === 'Dhuafa' ? 'selected' : '' }}>Dhuafa</option>
+                        </select>
+                    </div>
+
+                    {{-- 5. Filter Keaktifan --}}
                     <div class="min-w-[135px]">
                         <select name="status" 
                                 class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                            <option value="" {{ empty($status) ? 'selected' : '' }}>Semua Status</option>
+                            <option value="" {{ empty($status) ? 'selected' : '' }}>Semua Keaktifan</option>
                             <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
                             <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Hanya Nonaktif</option>
                         </select>
                     </div>
 
-                    {{-- 5. Tombol Aksi: Terapkan & Reset (Bersebelahan rapi) --}}
+                    {{-- 6. Tombol Aksi: Terapkan & Reset (Bersebelahan rapi) --}}
                     <div class="sm:col-span-2 md:col-span-3 xl:col-auto flex items-center gap-2">
                         <button type="submit" 
                                 class="flex-1 xl:flex-none h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all whitespace-nowrap cursor-pointer"
@@ -167,7 +199,7 @@
                             <span>Terapkan</span>
                         </button>
 
-                        @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '')
+                        @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '' || ($statusAnak ?? '') !== '')
                         <a href="{{ route('anak-asuh.index') }}" 
                            class="h-11 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                            title="Reset Seluruh Filter">
@@ -192,11 +224,9 @@
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">L/P</th>
                         <th class="py-3.5 px-4 min-w-[150px]">Asrama</th>
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">Jenjang</th>
-                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Kelas</th>
-                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
-                        @if(auth()->user()?->isAdminPusat())
-                            <th class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">Aksi</th>
-                        @endif
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status Anak</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Keaktifan</th>
+                        <th class="py-3.5 px-4 sm:px-6 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -242,7 +272,7 @@
                             @endif
                         </td>
 
-                        {{-- Jenjang Pendidikan --}}
+                        {{-- Jenjang & Kelas --}}
                         <td class="py-4 px-4 text-center whitespace-nowrap">
                             @if($anak->jenjang_pendidikan === 'SD')
                                 <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
@@ -257,14 +287,23 @@
                                     SMA
                                 </span>
                             @endif
+                            <span class="block text-[11px] text-slate-400 mt-0.5">{{ $anak->kelas ? 'Kelas ' . $anak->kelas : '-' }}</span>
                         </td>
 
-                        {{-- Kelas --}}
-                        <td class="py-4 px-4 text-center whitespace-nowrap text-slate-600">
-                            {{ $anak->kelas ?? '-' }}
+                        {{-- Status Anak (Yatim / Piatu / Dhuafa) --}}
+                        <td class="py-4 px-4 text-center whitespace-nowrap">
+                            @if($anak->status_anak === 'Yatim')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">Yatim</span>
+                            @elseif($anak->status_anak === 'Piatu')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200">Piatu</span>
+                            @elseif($anak->status_anak === 'Dhuafa')
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">Dhuafa</span>
+                            @else
+                                <span class="text-xs text-slate-400">-</span>
+                            @endif
                         </td>
 
-                        {{-- Status Aktif / Nonaktif --}}
+                        {{-- Status Aktif / Nonaktif + Tahun Keluar --}}
                         <td class="py-4 px-4 text-center whitespace-nowrap">
                             @if($anak->status_aktif)
                                 <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -277,49 +316,42 @@
                                     Nonaktif
                                 </span>
                             @endif
+                            @if($anak->tahun_keluar)
+                                <span class="block text-[10px] font-medium text-slate-500 mt-1">Keluar: {{ $anak->tahun_keluar }}</span>
+                            @endif
                         </td>
 
-                        @if(auth()->user()?->isAdminPusat())
-                        {{-- Aksi (Edit & Toggle Status: sejajar dan rapi) --}}
-                        <td class="py-4 px-4 sm:px-6 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center justify-end gap-2">
-                                {{-- Tombol Edit --}}
-                                <a href="{{ route('anak-asuh.edit', $anak) }}" 
-                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-2xs transition-colors"
-                                   title="Edit Data Anak Asuh">
+                        {{-- Aksi (Detail & Edit) --}}
+                        <td class="py-4 px-4 sm:px-6 text-center whitespace-nowrap">
+                            <div class="inline-flex items-center justify-center gap-2">
+                                {{-- Tombol Detail --}}
+                                <a href="{{ route('anak-asuh.show', $anak) }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-200 shadow-2xs transition-colors"
+                                   title="Lihat Detail Anak Asuh">
                                     <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                                     </svg>
-                                    <span>Edit</span>
+                                    <span>Detail</span>
                                 </a>
 
-                                {{-- Tombol Toggle Status (Aktif / Nonaktif via PATCH) --}}
-                                <form method="POST" action="{{ route('anak-asuh.toggle-status', $anak) }}" class="inline-flex m-0" onsubmit="return confirm('Apakah Anda yakin ingin mengubah status anak asuh {{ $anak->nama_lengkap }} menjadi {{ $anak->status_aktif ? 'NONAKTIF' : 'AKTIF' }}?')">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit" 
-                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer shadow-2xs {{ $anak->status_aktif ? 'text-orange-700 bg-white hover:bg-orange-50 border border-orange-200' : 'text-emerald-700 bg-white hover:bg-emerald-50 border border-emerald-200' }} transition-colors"
-                                            title="{{ $anak->status_aktif ? 'Nonaktifkan Anak Asuh' : 'Aktifkan Anak Asuh' }}">
-                                        @if($anak->status_aktif)
-                                            <svg class="w-3.5 h-3.5 text-orange-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
-                                            </svg>
-                                            <span>Nonaktifkan</span>
-                                        @else
-                                            <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                                            </svg>
-                                            <span>Aktifkan</span>
-                                        @endif
-                                    </button>
-                                </form>
+                                @can('update', $anak)
+                                    {{-- Tombol Edit --}}
+                                    <a href="{{ route('anak-asuh.edit', $anak) }}" 
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-white hover:bg-emerald-50 border border-emerald-200 shadow-2xs transition-colors"
+                                       title="Edit Data Anak Asuh">
+                                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                        </svg>
+                                        <span>Edit</span>
+                                    </a>
+                                @endcan
                             </div>
                         </td>
-                        @endif
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="{{ auth()->user()?->isAdminPusat() ? 8 : 7 }}" class="py-12 px-6 text-center">
+                        <td colspan="8" class="py-12 px-6 text-center">
                             <div class="max-w-md mx-auto space-y-3">
                                 <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                                     <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -328,7 +360,7 @@
                                 </div>
                                 <h3 class="text-base font-bold text-slate-800">Belum Ada Data Anak Asuh</h3>
                                 <p class="text-xs text-slate-500 leading-relaxed">
-                                    @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '')
+                                    @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '' || ($statusAnak ?? '') !== '')
                                         Tidak ditemukan data anak asuh yang cocok dengan filter atau kata kunci pencarian Anda. Silakan coba kriteria lain atau reset filter.
                                     @else
                                         @if(auth()->user()?->isAdminPusat())
@@ -339,7 +371,7 @@
                                     @endif
                                 </p>
                                 <div class="pt-2">
-                                    @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '')
+                                    @if($cari !== '' || !empty($asramaId) || $jenjang !== '' || $status !== '' || ($statusAnak ?? '') !== '')
                                         <a href="{{ route('anak-asuh.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
                                             Reset Filter
                                         </a>

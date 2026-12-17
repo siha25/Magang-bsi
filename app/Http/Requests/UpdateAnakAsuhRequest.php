@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\AnakAsuh;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -14,6 +15,18 @@ class UpdateAnakAsuhRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user()?->can('update', $this->route('anakAsuh')) ?? false;
+    }
+
+    /**
+     * Kunci asrama_id sesuai cabang pengguna jika yang mengubah adalah Staff Cabang.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->user()?->isAdminCabang() && $this->user()?->asrama_id) {
+            $this->merge([
+                'asrama_id' => (int) $this->user()->asrama_id,
+            ]);
+        }
     }
 
     /**
@@ -32,9 +45,14 @@ class UpdateAnakAsuhRequest extends FormRequest
             'jenis_kelamin' => ['required', 'in:L,P'],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'tanggal_lahir' => ['nullable', 'date'],
+            'alamat' => ['nullable', 'string', 'max:1000'],
+            'nama_ayah' => ['nullable', 'string', 'max:255'],
+            'nama_ibu' => ['nullable', 'string', 'max:255'],
+            'status_anak' => ['nullable', 'string', Rule::in(AnakAsuh::STATUS_ANAK_OPTIONS)],
             'jenjang_pendidikan' => ['required', 'in:SD,SMP,SMA'],
             'kelas' => ['nullable', 'string', 'max:50'],
             'tanggal_masuk' => ['nullable', 'date'],
+            'tahun_keluar' => ['nullable', 'integer', 'digits:4', 'min:1990', 'max:'.((int) date('Y') + 5)],
             'status_aktif' => ['nullable', 'boolean'],
             'catatan' => ['nullable', 'string', 'max:2000'],
         ];
@@ -57,10 +75,18 @@ class UpdateAnakAsuhRequest extends FormRequest
             'nama_lengkap.max' => 'Nama lengkap tidak boleh melebihi 255 karakter.',
             'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
             'jenis_kelamin.in' => 'Pilihan jenis kelamin harus L (Laki-laki) atau P (Perempuan).',
+            'alamat.max' => 'Alamat tempat tinggal tidak boleh melebihi 1000 karakter.',
+            'nama_ayah.max' => 'Nama ayah tidak boleh melebihi 255 karakter.',
+            'nama_ibu.max' => 'Nama ibu tidak boleh melebihi 255 karakter.',
+            'status_anak.in' => 'Status anak harus dipilih dari: Yatim, Piatu, atau Dhuafa.',
             'jenjang_pendidikan.required' => 'Jenjang pendidikan wajib dipilih.',
             'jenjang_pendidikan.in' => 'Pilihan jenjang pendidikan harus SD, SMP, atau SMA.',
             'tanggal_lahir.date' => 'Format tanggal lahir tidak valid.',
             'tanggal_masuk.date' => 'Format tanggal masuk tidak valid.',
+            'tahun_keluar.integer' => 'Tahun keluar harus berupa angka tahun yang valid.',
+            'tahun_keluar.digits' => 'Tahun keluar harus terdiri dari 4 digit tahun (contoh: 2026).',
+            'tahun_keluar.min' => 'Tahun keluar minimal tahun 1990.',
+            'tahun_keluar.max' => 'Tahun keluar melebihi batas tahun yang diizinkan.',
             'catatan.max' => 'Catatan tidak boleh melebihi 2000 karakter.',
         ];
     }

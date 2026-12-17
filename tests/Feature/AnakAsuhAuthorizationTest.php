@@ -9,51 +9,72 @@ use Tests\TestCase;
 
 class AnakAsuhAuthorizationTest extends TestCase
 {
-    public function test_admin_cabang_can_view_only_anak_asuh_in_its_asrama(): void
+    public function test_admin_cabang_can_manage_only_anak_asuh_in_its_asrama(): void
     {
         $adminCabang = $this->makeAdminCabang();
         $anakAsuhDiAsramaSendiri = new AnakAsuh(['asrama_id' => 17]);
         $anakAsuhDiAsramaLain = new AnakAsuh(['asrama_id' => 18]);
 
         $this->assertTrue($adminCabang->can('viewAny', AnakAsuh::class));
+        $this->assertTrue($adminCabang->can('create', AnakAsuh::class));
+        $this->assertTrue($adminCabang->can('export', AnakAsuh::class));
         $this->assertTrue($adminCabang->can('view', $anakAsuhDiAsramaSendiri));
+        $this->assertTrue($adminCabang->can('update', $anakAsuhDiAsramaSendiri));
+        $this->assertTrue($adminCabang->can('delete', $anakAsuhDiAsramaSendiri));
+
         $this->assertFalse($adminCabang->can('view', $anakAsuhDiAsramaLain));
-        $this->assertFalse($adminCabang->can('create', AnakAsuh::class));
-        $this->assertFalse($adminCabang->can('update', $anakAsuhDiAsramaSendiri));
-        $this->assertFalse($adminCabang->can('delete', $anakAsuhDiAsramaSendiri));
+        $this->assertFalse($adminCabang->can('update', $anakAsuhDiAsramaLain));
+        $this->assertFalse($adminCabang->can('delete', $anakAsuhDiAsramaLain));
     }
 
-    public function test_admin_cabang_is_forbidden_from_posting_anak_asuh(): void
+    public function test_admin_cabang_can_reach_anak_asuh_create_and_store_validation(): void
     {
         $this->actingAs($this->makeAdminCabang())
             ->get('/anak-asuh/tambah')
-            ->assertForbidden();
+            ->assertOk();
 
         $this->actingAs($this->makeAdminCabang())
             ->post('/anak-asuh', [])
-            ->assertForbidden();
+            ->assertSessionHasErrors(['nama_lengkap', 'jenis_kelamin', 'jenjang_pendidikan', 'tanggal_masuk']);
     }
 
-    public function test_admin_cabang_is_forbidden_from_putting_anak_asuh(): void
+    public function test_admin_cabang_can_edit_own_asrama_but_forbidden_for_other_asrama(): void
     {
-        $this->bindAnakAsuhRouteForDatabaseFreeTest();
+        Route::bind('anakAsuh', static function (string $id): AnakAsuh {
+            $model = new AnakAsuh;
+            $model->forceFill([
+                'id' => (int) $id,
+                'asrama_id' => (int) $id === 102 ? 18 : 17,
+                'status_aktif' => true,
+            ]);
+
+            return $model;
+        });
 
         $this->actingAs($this->makeAdminCabang())
             ->get('/anak-asuh/101/edit')
-            ->assertForbidden();
+            ->assertOk();
 
         $this->actingAs($this->makeAdminCabang())
             ->put('/anak-asuh/101', [])
+            ->assertSessionHasErrors(['nama_lengkap']);
+
+        $this->actingAs($this->makeAdminCabang())
+            ->get('/anak-asuh/102/edit')
+            ->assertForbidden();
+
+        $this->actingAs($this->makeAdminCabang())
+            ->put('/anak-asuh/102', [])
             ->assertForbidden();
     }
 
-    public function test_admin_cabang_is_forbidden_from_patching_anak_asuh_status(): void
+    public function test_toggle_status_anak_asuh_endpoint_is_removed(): void
     {
         $this->bindAnakAsuhRouteForDatabaseFreeTest();
 
         $this->actingAs($this->makeAdminCabang())
             ->patch('/anak-asuh/101/toggle-status')
-            ->assertForbidden();
+            ->assertNotFound();
     }
 
     public function test_admin_cabang_can_reach_daily_activity_validation(): void
