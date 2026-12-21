@@ -102,11 +102,11 @@
                 </a>
 
                 {{-- Desktop Navigation --}}
-                <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600" aria-label="Navigasi Utama">
-                    <a href="#beranda" class="hover:text-emerald-700 transition-colors">Beranda</a>
-                    <a href="#tentang" class="hover:text-emerald-700 transition-colors">Tentang Sistem</a>
-                    <a href="#fitur" class="hover:text-emerald-700 transition-colors">Fitur</a>
-                    <a href="#manfaat" class="hover:text-emerald-700 transition-colors">Manfaat</a>
+                <nav id="desktop-nav" class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600" aria-label="Navigasi Utama">
+                    <a href="#beranda" data-scrollspy="beranda" class="nav-scrollspy-link relative py-2 text-emerald-700 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-100 hover:text-emerald-700 transition-colors" aria-current="location">Beranda</a>
+                    <a href="#tentang" data-scrollspy="tentang" class="nav-scrollspy-link relative py-2 text-slate-600 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 transition-colors">Tentang Sistem</a>
+                    <a href="#fitur" data-scrollspy="fitur" class="nav-scrollspy-link relative py-2 text-slate-600 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 transition-colors">Fitur</a>
+                    <a href="#manfaat" data-scrollspy="manfaat" class="nav-scrollspy-link relative py-2 text-slate-600 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 transition-colors">Manfaat</a>
                 </nav>
 
                 {{-- Login Button & Mobile Toggle --}}
@@ -135,10 +135,10 @@
 
         {{-- Mobile Navigation Drawer --}}
         <div id="mobile-menu" class="hidden md:hidden border-t border-emerald-100 bg-white px-4 py-4 space-y-2 shadow-lg">
-            <a href="#beranda" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Beranda</a>
-            <a href="#tentang" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Tentang Sistem</a>
-            <a href="#fitur" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Fitur</a>
-            <a href="#manfaat" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Manfaat</a>
+            <a href="#beranda" data-scrollspy="beranda" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors" aria-current="location">Beranda</a>
+            <a href="#tentang" data-scrollspy="tentang" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Tentang Sistem</a>
+            <a href="#fitur" data-scrollspy="fitur" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Fitur</a>
+            <a href="#manfaat" data-scrollspy="manfaat" class="mobile-nav-link block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition-colors">Manfaat</a>
             <div class="pt-2 border-t border-slate-100">
                 <a href="{{ route('login') }}"
                    class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors">
@@ -153,7 +153,7 @@
 
     <main>
         {{-- B. Hero Section --}}
-        <section id="beranda" class="relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-white pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
+        <section id="beranda" class="scroll-mt-20 relative overflow-hidden bg-gradient-to-b from-emerald-50/70 via-white to-white pt-12 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
             {{-- Decorative Background Accents --}}
             <div class="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-200/30 blur-3xl"></div>
             <div class="pointer-events-none absolute top-1/2 -left-24 w-80 h-80 rounded-full bg-teal-100/50 blur-3xl"></div>
@@ -322,7 +322,7 @@
         </section>
 
         {{-- C. Tentang Sistem --}}
-        <section id="tentang" class="py-16 sm:py-20 bg-white border-t border-emerald-50">
+        <section id="tentang" class="scroll-mt-20 py-16 sm:py-20 bg-white border-t border-emerald-50">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center" data-reveal>
                     {{-- Left Visual Illustration Card --}}
@@ -388,7 +388,7 @@
         </section>
 
         {{-- D. Fitur Unggulan --}}
-        <section id="fitur" class="py-16 sm:py-20 bg-emerald-50/50 border-y border-emerald-100/80">
+        <section id="fitur" class="scroll-mt-20 py-16 sm:py-20 bg-emerald-50/50 border-y border-emerald-100/80">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto space-y-3 mb-12" data-reveal>
                     <span class="inline-flex items-center px-3 py-1 rounded-full bg-white border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider">
@@ -467,7 +467,7 @@
         </section>
 
         {{-- E. Manfaat Sistem --}}
-        <section id="manfaat" class="py-16 sm:py-20 bg-white">
+        <section id="manfaat" class="scroll-mt-20 py-16 sm:py-20 bg-white">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto space-y-3 mb-12" data-reveal>
                     <span class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold uppercase tracking-wider">
@@ -669,6 +669,108 @@
                 if (!navbar) return;
                 navbar.classList.toggle('shadow-sm', window.scrollY > 12);
             }, { passive: true });
+
+            // Scrollspy untuk menandai menu navbar sesuai section aktif
+            const sectionIds = ['beranda', 'tentang', 'fitur', 'manfaat'];
+            const sections = sectionIds
+                .map((id) => document.getElementById(id))
+                .filter(Boolean);
+            const desktopLinks = document.querySelectorAll('#desktop-nav [data-scrollspy]');
+            const mobileLinks = document.querySelectorAll('#mobile-menu [data-scrollspy]');
+            let activeSectionId = null;
+            let lockedSectionId = null;
+            let unlockTimer = null;
+            let scrollTicking = false;
+
+            const setActiveNav = (targetId) => {
+                if (!targetId || targetId === activeSectionId) return;
+                activeSectionId = targetId;
+
+                desktopLinks.forEach((link) => {
+                    const isActive = link.dataset.scrollspy === targetId;
+                    link.classList.toggle('text-emerald-700', isActive);
+                    link.classList.toggle('text-slate-600', !isActive);
+                    link.classList.toggle('after:scale-x-100', isActive);
+                    link.classList.toggle('after:scale-x-0', !isActive);
+                    if (isActive) {
+                        link.setAttribute('aria-current', 'location');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
+
+                mobileLinks.forEach((link) => {
+                    const isActive = link.dataset.scrollspy === targetId;
+                    link.classList.toggle('bg-emerald-50', isActive);
+                    link.classList.toggle('text-emerald-700', isActive);
+                    link.classList.toggle('text-slate-700', !isActive);
+                    if (isActive) {
+                        link.setAttribute('aria-current', 'location');
+                    } else {
+                        link.removeAttribute('aria-current');
+                    }
+                });
+            };
+
+            const updateScrollspy = () => {
+                scrollTicking = false;
+                if (sections.length === 0) return;
+
+                if (lockedSectionId) {
+                    setActiveNav(lockedSectionId);
+                    return;
+                }
+
+                if (window.scrollY <= 10) {
+                    setActiveNav(sections[0].id);
+                    return;
+                }
+
+                const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
+                if (atBottom) {
+                    setActiveNav(sections[sections.length - 1].id);
+                    return;
+                }
+
+                const navHeight = navbar ? navbar.offsetHeight : 80;
+                const activationOffset = navHeight + 56;
+                let currentId = sections[0].id;
+
+                for (const section of sections) {
+                    if (section.getBoundingClientRect().top <= activationOffset) {
+                        currentId = section.id;
+                    }
+                }
+
+                setActiveNav(currentId);
+            };
+
+            const onScrollOrResize = () => {
+                if (!scrollTicking) {
+                    scrollTicking = true;
+                    window.requestAnimationFrame(updateScrollspy);
+                }
+            };
+
+            document.querySelectorAll('a[data-scrollspy]').forEach((link) => {
+                link.addEventListener('click', () => {
+                    const targetId = link.dataset.scrollspy;
+                    if (!targetId) return;
+
+                    lockedSectionId = targetId;
+                    setActiveNav(targetId);
+
+                    if (unlockTimer) clearTimeout(unlockTimer);
+                    unlockTimer = setTimeout(() => {
+                        lockedSectionId = null;
+                        updateScrollspy();
+                    }, 700);
+                });
+            });
+
+            window.addEventListener('scroll', onScrollOrResize, { passive: true });
+            window.addEventListener('resize', onScrollOrResize, { passive: true });
+            updateScrollspy();
 
             const revealItems = document.querySelectorAll('[data-reveal]');
             if ('IntersectionObserver' in window) {
