@@ -102,11 +102,11 @@
                 </a>
 
                 {{-- Desktop Navigation --}}
-                <nav id="desktop-nav" class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600" aria-label="Navigasi Utama">
-                    <a href="#beranda" data-scrollspy="beranda" class="nav-scrollspy-link relative py-2 text-emerald-700 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-100 hover:text-emerald-700 transition-colors" aria-current="location">Beranda</a>
-                    <a href="#tentang" data-scrollspy="tentang" class="nav-scrollspy-link relative py-2 text-slate-600 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 transition-colors">Tentang Sistem</a>
-                    <a href="#fitur" data-scrollspy="fitur" class="nav-scrollspy-link relative py-2 text-slate-600 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 transition-colors">Fitur</a>
-                    <a href="#manfaat" data-scrollspy="manfaat" class="nav-scrollspy-link relative py-2 text-slate-600 after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 transition-colors">Manfaat</a>
+                <nav id="desktop-nav" class="hidden md:flex items-center gap-2 text-sm font-semibold text-slate-600" aria-label="Navigasi Utama">
+                    <a href="#beranda" data-scrollspy="beranda" class="nav-scrollspy-link relative px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 font-bold after:content-[''] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-100 hover:text-emerald-700 hover:bg-emerald-50/70 transition-all" aria-current="location">Beranda</a>
+                    <a href="#tentang" data-scrollspy="tentang" class="nav-scrollspy-link relative px-3.5 py-2 rounded-xl text-slate-600 after:content-[''] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 hover:bg-emerald-50/70 transition-all">Tentang Sistem</a>
+                    <a href="#fitur" data-scrollspy="fitur" class="nav-scrollspy-link relative px-3.5 py-2 rounded-xl text-slate-600 after:content-[''] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 hover:bg-emerald-50/70 transition-all">Fitur</a>
+                    <a href="#manfaat" data-scrollspy="manfaat" class="nav-scrollspy-link relative px-3.5 py-2 rounded-xl text-slate-600 after:content-[''] after:absolute after:bottom-1 after:left-3.5 after:right-3.5 after:h-0.5 after:rounded-full after:bg-emerald-600 after:transition-transform after:duration-200 after:origin-center after:scale-x-0 hover:text-emerald-700 hover:bg-emerald-50/70 transition-all">Manfaat</a>
                 </nav>
 
                 {{-- Login Button & Mobile Toggle --}}
@@ -688,7 +688,9 @@
 
                 desktopLinks.forEach((link) => {
                     const isActive = link.dataset.scrollspy === targetId;
+                    link.classList.toggle('bg-emerald-50', isActive);
                     link.classList.toggle('text-emerald-700', isActive);
+                    link.classList.toggle('font-bold', isActive);
                     link.classList.toggle('text-slate-600', !isActive);
                     link.classList.toggle('after:scale-x-100', isActive);
                     link.classList.toggle('after:scale-x-0', !isActive);
@@ -703,6 +705,7 @@
                     const isActive = link.dataset.scrollspy === targetId;
                     link.classList.toggle('bg-emerald-50', isActive);
                     link.classList.toggle('text-emerald-700', isActive);
+                    link.classList.toggle('font-bold', isActive);
                     link.classList.toggle('text-slate-700', !isActive);
                     if (isActive) {
                         link.setAttribute('aria-current', 'location');
@@ -711,6 +714,8 @@
                     }
                 });
             };
+
+            const getScrollTop = () => window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
 
             const updateScrollspy = () => {
                 scrollTicking = false;
@@ -721,19 +726,20 @@
                     return;
                 }
 
-                if (window.scrollY <= 10) {
+                const scrollTop = getScrollTop();
+                if (scrollTop <= 10) {
                     setActiveNav(sections[0].id);
                     return;
                 }
 
-                const atBottom = (window.innerHeight + window.scrollY) >= (document.documentElement.scrollHeight - 4);
+                const atBottom = (window.innerHeight + scrollTop) >= (document.documentElement.scrollHeight - 8);
                 if (atBottom) {
                     setActiveNav(sections[sections.length - 1].id);
                     return;
                 }
 
                 const navHeight = navbar ? navbar.offsetHeight : 80;
-                const activationOffset = navHeight + 56;
+                const activationOffset = Math.max(navHeight + 80, Math.round(window.innerHeight * 0.35));
                 let currentId = sections[0].id;
 
                 for (const section of sections) {
