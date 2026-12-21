@@ -56,23 +56,21 @@
             @endif
 
             {{-- Alert Kesalahan Login --}}
-            @if ($errors->any())
-                <div class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs">
-                    <div class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        <div class="space-y-0.5 leading-relaxed">
-                            @foreach ($errors->all() as $error)
-                                <p>{{ $error }}</p>
-                            @endforeach
-                        </div>
+            <div id="login-error-box" class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs {{ $errors->any() ? '' : 'hidden' }}" role="alert">
+                <div class="flex items-start gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div id="login-error-messages" class="space-y-0.5 leading-relaxed">
+                        @foreach ($errors->all() as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
                     </div>
                 </div>
-            @endif
+            </div>
 
             {{-- Formulir Login --}}
-            <form action="{{ route('login') }}" method="POST" class="space-y-4" novalidate>
+            <form id="login-form" action="{{ route('login') }}" method="POST" class="space-y-4" novalidate>
                 @csrf
 
                 {{-- Input Email --}}
@@ -142,13 +140,28 @@
                 </div>
 
                 {{-- Tombol Submit --}}
-                <div class="pt-1.5">
-                    <button type="submit" 
-                            class="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer">
-                        <span>Masuk ke Sistem</span>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
+                <div class="pt-1.5 flex justify-center">
+                    <button type="submit"
+                            id="login-submit-btn"
+                            class="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-xs cursor-pointer overflow-hidden whitespace-nowrap transition-[width,border-radius,background-color,box-shadow] duration-300 ease-out">
+                        <span id="login-btn-idle" class="inline-flex items-center justify-center gap-2">
+                            <span>Masuk ke Sistem</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </span>
+                        <span id="login-btn-spinner" class="hidden items-center justify-center" aria-hidden="true">
+                            <svg class="w-5 h-5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                            </svg>
+                        </span>
+                        <span id="login-btn-done" class="hidden items-center justify-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            <span>Selesai</span>
+                        </span>
                     </button>
                 </div>
             </form>
@@ -160,7 +173,7 @@
         </div>
     </div>
 
-    {{-- Script Ringan Toggle Password --}}
+    {{-- Script Toggle Password & Morphing Loading Submit --}}
     <script>
         function togglePasswordVisibility() {
             const passwordInput = document.getElementById('password');
@@ -173,6 +186,169 @@
                 eyeSlashIcon.classList.toggle('hidden', !isPassword);
             }
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.getElementById('login-form');
+            const submitBtn = document.getElementById('login-submit-btn');
+            const idleState = document.getElementById('login-btn-idle');
+            const spinnerState = document.getElementById('login-btn-spinner');
+            const doneState = document.getElementById('login-btn-done');
+            const errorBox = document.getElementById('login-error-box');
+            const errorMessages = document.getElementById('login-error-messages');
+
+            if (!loginForm || !submitBtn || !idleState || !spinnerState || !doneState) {
+                return;
+            }
+
+            let isSubmitting = false;
+            let widthResetTimer = null;
+
+            const showErrors = (messages) => {
+                if (!errorBox || !errorMessages) return;
+                errorMessages.replaceChildren();
+                messages.forEach((msg) => {
+                    const p = document.createElement('p');
+                    p.textContent = msg;
+                    errorMessages.appendChild(p);
+                });
+                errorBox.classList.remove('hidden');
+            };
+
+            const clearErrors = () => {
+                if (!errorBox || !errorMessages) return;
+                errorBox.classList.add('hidden');
+                errorMessages.replaceChildren();
+            };
+
+            const setVisualState = (state) => {
+                idleState.classList.toggle('hidden', state !== 'idle');
+                idleState.classList.toggle('inline-flex', state === 'idle');
+
+                spinnerState.classList.toggle('hidden', state !== 'loading');
+                spinnerState.classList.toggle('inline-flex', state === 'loading');
+
+                doneState.classList.toggle('hidden', state !== 'done');
+                doneState.classList.toggle('inline-flex', state === 'done');
+            };
+
+            const morphToLoading = () => {
+                if (widthResetTimer) {
+                    clearTimeout(widthResetTimer);
+                    widthResetTimer = null;
+                }
+
+                const fullWidth = submitBtn.parentElement ? submitBtn.parentElement.clientWidth : submitBtn.offsetWidth;
+                submitBtn.style.width = fullWidth + 'px';
+                void submitBtn.offsetWidth;
+
+                setVisualState('loading');
+                submitBtn.style.width = '44px';
+                submitBtn.classList.remove('rounded-xl');
+                submitBtn.classList.add('rounded-full', 'cursor-wait');
+                submitBtn.setAttribute('aria-busy', 'true');
+            };
+
+            const expandButton = (state, clearInlineWidthAfter = false) => {
+                setVisualState(state);
+                submitBtn.classList.remove('rounded-full', 'cursor-wait');
+                submitBtn.classList.add('rounded-xl');
+                submitBtn.removeAttribute('aria-busy');
+
+                const targetWidth = submitBtn.parentElement ? submitBtn.parentElement.clientWidth : 0;
+                submitBtn.style.width = targetWidth ? targetWidth + 'px' : '';
+
+                if (clearInlineWidthAfter) {
+                    widthResetTimer = setTimeout(() => {
+                        if (!isSubmitting) {
+                            submitBtn.style.width = '';
+                        }
+                    }, 320);
+                }
+            };
+
+            window.addEventListener('pageshow', () => {
+                isSubmitting = false;
+                submitBtn.style.width = '';
+                submitBtn.classList.remove('rounded-full', 'cursor-wait');
+                submitBtn.classList.add('rounded-xl');
+                submitBtn.removeAttribute('aria-busy');
+                setVisualState('idle');
+            });
+
+            loginForm.addEventListener('submit', async (event) => {
+                if (typeof window.fetch !== 'function') {
+                    return;
+                }
+
+                event.preventDefault();
+                if (isSubmitting) {
+                    return;
+                }
+
+                isSubmitting = true;
+                clearErrors();
+                morphToLoading();
+
+                const startedAt = Date.now();
+                const ensureMinDelay = async (minMs) => {
+                    const remaining = minMs - (Date.now() - startedAt);
+                    if (remaining > 0) {
+                        await new Promise((resolve) => setTimeout(resolve, remaining));
+                    }
+                };
+
+                try {
+                    const response = await fetch(loginForm.action, {
+                        method: 'POST',
+                        body: new FormData(loginForm),
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                    });
+
+                    await ensureMinDelay(450);
+
+                    if (response.status === 422) {
+                        const data = await response.json().catch(() => ({}));
+                        const list = data.errors
+                            ? Object.values(data.errors).flat()
+                            : [data.message || 'Email atau password yang Anda masukkan salah.'];
+                        showErrors(list);
+                        isSubmitting = false;
+                        expandButton('idle', true);
+                        return;
+                    }
+
+                    if (response.status === 419) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        showErrors(['Terjadi gangguan pada server. Silakan coba lagi.']);
+                        isSubmitting = false;
+                        expandButton('idle', true);
+                        return;
+                    }
+
+                    expandButton('done', false);
+                    const targetUrl = response.url && !response.url.endsWith('/login')
+                        ? response.url
+                        : '/dashboard';
+
+                    setTimeout(() => {
+                        window.location.assign(targetUrl);
+                    }, 550);
+                } catch (error) {
+                    await ensureMinDelay(350);
+                    showErrors(['Koneksi terputus. Periksa internet Anda lalu coba lagi.']);
+                    isSubmitting = false;
+                    expandButton('idle', true);
+                }
+            });
+        });
     </script>
 
 </body>
