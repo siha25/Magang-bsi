@@ -679,7 +679,7 @@
             const mobileLinks = document.querySelectorAll('#mobile-menu [data-scrollspy]');
             let activeSectionId = null;
             let lockedSectionId = null;
-            let unlockTimer = null;
+            let scrollAnimationId = null;
             let scrollTicking = false;
 
             const setActiveNav = (targetId) => {
@@ -751,6 +751,62 @@
                 setActiveNav(currentId);
             };
 
+            const cancelSmoothScroll = () => {
+                if (scrollAnimationId !== null) {
+                    window.cancelAnimationFrame(scrollAnimationId);
+                    scrollAnimationId = null;
+                }
+                lockedSectionId = null;
+            };
+
+            const smoothScrollTo = (targetEl, targetId) => {
+                cancelSmoothScroll();
+
+                const startY = getScrollTop();
+                const navHeight = navbar ? navbar.offsetHeight : 80;
+                const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                const rawTargetY = targetId === 'beranda'
+                    ? 0
+                    : targetEl.getBoundingClientRect().top + startY - navHeight;
+                const destY = Math.min(maxScroll, Math.max(0, Math.round(rawTargetY)));
+                const distance = destY - startY;
+
+                if (sectionIds.includes(targetId)) {
+                    lockedSectionId = targetId;
+                    setActiveNav(targetId);
+                }
+
+                if (Math.abs(distance) < 2) {
+                    lockedSectionId = null;
+                    updateScrollspy();
+                    return;
+                }
+
+                const duration = Math.min(750, Math.max(380, Math.abs(distance) * 0.45));
+                const startTime = performance.now();
+
+                const step = (now) => {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(1, elapsed / duration);
+                    const eased = 1 - Math.pow(1 - progress, 3);
+
+                    window.scrollTo({
+                        top: Math.round(startY + (distance * eased)),
+                        behavior: 'instant',
+                    });
+
+                    if (progress < 1) {
+                        scrollAnimationId = window.requestAnimationFrame(step);
+                    } else {
+                        scrollAnimationId = null;
+                        lockedSectionId = null;
+                        updateScrollspy();
+                    }
+                };
+
+                scrollAnimationId = window.requestAnimationFrame(step);
+            };
+
             const onScrollOrResize = () => {
                 if (!scrollTicking) {
                     scrollTicking = true;
@@ -758,22 +814,26 @@
                 }
             };
 
-            document.querySelectorAll('a[data-scrollspy]').forEach((link) => {
-                link.addEventListener('click', () => {
-                    const targetId = link.dataset.scrollspy;
-                    if (!targetId) return;
+            document.querySelectorAll('a[href^="#"]').forEach((link) => {
+                link.addEventListener('click', (event) => {
+                    const href = link.getAttribute('href');
+                    if (!href || href === '#') return;
 
-                    lockedSectionId = targetId;
-                    setActiveNav(targetId);
+                    const targetId = href.slice(1);
+                    const targetEl = document.getElementById(targetId);
+                    if (!targetEl) return;
 
-                    if (unlockTimer) clearTimeout(unlockTimer);
-                    unlockTimer = setTimeout(() => {
-                        lockedSectionId = null;
-                        updateScrollspy();
-                    }, 700);
+                    event.preventDefault();
+                    smoothScrollTo(targetEl, targetId);
+
+                    if (window.history && typeof window.history.replaceState === 'function') {
+                        window.history.replaceState(null, '', href);
+                    }
                 });
             });
 
+            window.addEventListener('wheel', cancelSmoothScroll, { passive: true });
+            window.addEventListener('touchstart', cancelSmoothScroll, { passive: true });
             window.addEventListener('scroll', onScrollOrResize, { passive: true });
             window.addEventListener('resize', onScrollOrResize, { passive: true });
             updateScrollspy();
