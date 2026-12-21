@@ -43,16 +43,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
-// Rute Legacy Manajemen Data Cabang (Kompatibilitas Pengujian)
-Route::prefix('data-cabang')->group(function () {
-    Route::get('/', [CabangController::class, 'index'])->name('cabang.index');
-    Route::get('/tambah', [CabangController::class, 'create'])->name('cabang.create');
-    Route::post('/', [CabangController::class, 'store'])->name('cabang.store');
-    Route::get('/{cabang}/edit', [CabangController::class, 'edit'])->name('cabang.edit');
-    Route::put('/{cabang}', [CabangController::class, 'update'])->name('cabang.update');
-    Route::patch('/{cabang}/toggle-status', [CabangController::class, 'toggleStatus'])->name('cabang.toggle-status');
-});
-
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
 // Rute Operasional Sistem (Wajib Login & Akun Aktif)
@@ -268,6 +258,16 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::get('/{evaluasiDiniyah}/edit', [EvaluasiDiniyahController::class, 'edit'])->name('edit')->middleware('role:admin_pusat,admin_cabang');
         Route::put('/{evaluasiDiniyah}', [EvaluasiDiniyahController::class, 'update'])->name('update')->middleware('role:admin_pusat,admin_cabang');
         Route::delete('/{evaluasiDiniyah}', [EvaluasiDiniyahController::class, 'destroy'])->name('destroy')->middleware('role:admin_pusat,admin_cabang');
+    });
+
+    // Rute Legacy Manajemen Data Cabang (Diamankan untuk Lingkungan Produksi)
+    Route::prefix('data-cabang')->middleware('role:admin_pusat')->group(function () {
+        Route::get('/', [CabangController::class, 'index'])->name('cabang.index');
+        Route::get('/tambah', [CabangController::class, 'create'])->name('cabang.create');
+        Route::post('/', [CabangController::class, 'store'])->name('cabang.store');
+        Route::get('/{cabang}/edit', [CabangController::class, 'edit'])->name('cabang.edit');
+        Route::put('/{cabang}', [CabangController::class, 'update'])->name('cabang.update');
+        Route::patch('/{cabang}/toggle-status', [CabangController::class, 'toggleStatus'])->name('cabang.toggle-status');
     });
 
     // Modul Pengelola Akun Pengguna (Khusus Admin Pusat)

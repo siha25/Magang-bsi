@@ -172,21 +172,21 @@
                     <select name="status_anak"
                             onchange="this.form.submit()"
                             class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                        <option value="" {{ empty($statusAnak) ? 'selected' : '' }}>Semua Status</option>
+                        <option value="" {{ empty($statusAnak) ? 'selected' : '' }}>Semua Status Anak</option>
                         <option value="Yatim" {{ ($statusAnak ?? '') === 'Yatim' ? 'selected' : '' }}>Yatim</option>
                         <option value="Piatu" {{ ($statusAnak ?? '') === 'Piatu' ? 'selected' : '' }}>Piatu</option>
                         <option value="Dhuafa" {{ ($statusAnak ?? '') === 'Dhuafa' ? 'selected' : '' }}>Dhuafa</option>
                     </select>
                 </div>
 
-                {{-- 5. Filter Keaktifan --}}
+                {{-- 5. Filter Status --}}
                 <div class="lg:col-span-2">
                     <select name="status"
                             onchange="this.form.submit()"
                             class="w-full h-11 px-3.5 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
-                        <option value="" {{ empty($status) ? 'selected' : '' }}>Semua Keaktifan</option>
-                        <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
-                        <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Hanya Nonaktif</option>
+                        <option value="" {{ empty($status) ? 'selected' : '' }}>Semua Status</option>
+                        <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                        <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
                 </div>
 
@@ -226,7 +226,7 @@
                         <th class="py-3.5 px-4 min-w-[150px]">Asrama</th>
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">Jenjang</th>
                         <th class="py-3.5 px-4 text-center whitespace-nowrap">Status Anak</th>
-                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Keaktifan</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
                         <th class="py-3.5 px-4 sm:px-6 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>

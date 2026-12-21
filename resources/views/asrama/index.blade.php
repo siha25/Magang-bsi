@@ -125,8 +125,8 @@
                             onchange="this.form.submit()"
                             class="w-full h-10 px-3 text-xs bg-slate-50 hover:bg-slate-100/80 focus:bg-white text-slate-800 border border-slate-200 focus:border-emerald-500 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer">
                         <option value="">Semua Status</option>
-                        <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Hanya Aktif</option>
-                        <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Hanya Nonaktif</option>
+                        <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Aktif</option>
+                        <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
                 </div>
 
@@ -162,7 +162,7 @@
 
         {{-- Tabel Daftar Asrama --}}
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-left border-collapse min-w-[820px] lg:min-w-full">
                 <thead>
                     <tr class="bg-slate-50/80 text-[11px] font-bold uppercase tracking-wider text-slate-500 border-b border-slate-100">
                         <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Kode Asrama</th>
@@ -170,6 +170,7 @@
                         <th class="py-3.5 px-4 whitespace-nowrap">Wilayah</th>
                         <th class="py-3.5 px-4 min-w-[220px]">Alamat</th>
                         <th class="py-3.5 px-4 min-w-[150px]">Penanggung Jawab</th>
+                        <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
                         <th class="py-3.5 px-4 sm:px-6 text-center whitespace-nowrap">Aksi</th>
                     </tr>
                 </thead>
@@ -179,20 +180,9 @@
 
                         {{-- Kode Asrama --}}
                         <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
-                            <div class="flex flex-col items-start gap-1.5">
-                                <span class="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded">
-                                    {{ $asrama->kode_asrama }}
-                                </span>
-                                @if($asrama->status_aktif)
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> Aktif
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Nonaktif
-                                    </span>
-                                @endif
-                            </div>
+                            <span class="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md inline-block">
+                                {{ $asrama->kode_asrama }}
+                            </span>
                         </td>
 
                         {{-- Nama Asrama --}}
@@ -232,6 +222,21 @@
                             @endif
                         </td>
 
+                        {{-- Status --}}
+                        <td class="py-4 px-4 text-center whitespace-nowrap">
+                            @if($asrama->status_aktif)
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                                    Aktif
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                                    Nonaktif
+                                </span>
+                            @endif
+                        </td>
+
                         {{-- Aksi (Detail & Edit) --}}
                         <td class="py-4 px-4 sm:px-6 text-center whitespace-nowrap">
                             <div class="inline-flex items-center justify-center gap-2">
@@ -262,7 +267,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="6" class="py-12 px-6 text-center">
+                        <td colspan="7" class="py-12 px-6 text-center">
                             <div class="max-w-md mx-auto space-y-3">
                                 <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
                                     <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
