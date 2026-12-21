@@ -156,6 +156,7 @@
             }
         });
     </script>
+    @include('layouts.partials.logout-confirm')
     @stack('scripts')
 </body>
 </html>

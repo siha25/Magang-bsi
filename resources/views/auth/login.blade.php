@@ -55,14 +55,18 @@
                 </div>
             @endif
 
-            {{-- Alert Kesalahan Login --}}
-            <div id="login-error-box" class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs {{ $errors->any() ? '' : 'hidden' }}" role="alert">
+            @php
+                $generalErrors = collect($errors->getMessages())->except(['email', 'password'])->flatten();
+            @endphp
+
+            {{-- Alert Kesalahan Login Umum --}}
+            <div id="login-error-box" class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs {{ $generalErrors->isNotEmpty() ? '' : 'hidden' }}" role="alert">
                 <div class="flex items-start gap-2.5">
                     <svg class="w-4 h-4 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                     </svg>
                     <div id="login-error-messages" class="space-y-0.5 leading-relaxed">
-                        @foreach ($errors->all() as $error)
+                        @foreach ($generalErrors as $error)
                             <p>{{ $error }}</p>
                         @endforeach
                     </div>
@@ -91,8 +95,10 @@
                                required 
                                value="{{ old('email') }}"
                                placeholder="nama@rumahharapan.org" 
-                               class="w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('email') ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
+                               aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                               class="w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('email') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
                     </div>
+                    <p id="email-error" class="text-xs font-medium text-rose-600 {{ $errors->has('email') ? '' : 'hidden' }}">{{ $errors->first('email') }}</p>
                 </div>
 
                 {{-- Input Password --}}
@@ -112,7 +118,8 @@
                                autocomplete="current-password" 
                                required 
                                placeholder="••••••••" 
-                               class="w-full h-11 pl-10 pr-10 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('password') ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
+                               aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                               class="w-full h-11 pl-10 pr-10 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
                         <button type="button" 
                                 onclick="togglePasswordVisibility()" 
                                 class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer focus:outline-none"
@@ -126,6 +133,7 @@
                             </svg>
                         </button>
                     </div>
+                    <p id="password-error" class="text-xs font-medium text-rose-600 {{ $errors->has('password') ? '' : 'hidden' }}">{{ $errors->first('password') }}</p>
                 </div>
 
                 {{-- Checkbox Remember Me --}}
@@ -188,6 +196,16 @@
             const spinnerState = document.getElementById('login-btn-spinner');
             const errorBox = document.getElementById('login-error-box');
             const errorMessages = document.getElementById('login-error-messages');
+            const fieldControls = {
+                email: {
+                    input: document.getElementById('email'),
+                    error: document.getElementById('email-error'),
+                },
+                password: {
+                    input: document.getElementById('password'),
+                    error: document.getElementById('password-error'),
+                },
+            };
 
             if (!loginForm || !submitBtn || !idleState || !spinnerState) {
                 return;
@@ -196,8 +214,42 @@
             let isSubmitting = false;
             let widthResetTimer = null;
 
-            const showErrors = (messages) => {
-                if (!errorBox || !errorMessages) return;
+            const setFieldError = (field, message) => {
+                const control = fieldControls[field];
+                if (!control) return;
+
+                if (control.input) {
+                    control.input.classList.remove('border-slate-200', 'bg-slate-50/50', 'hover:border-slate-300');
+                    control.input.classList.add('border-rose-400', 'bg-rose-50/20');
+                    control.input.setAttribute('aria-invalid', 'true');
+                }
+                if (control.error) {
+                    control.error.textContent = message;
+                    control.error.classList.remove('hidden');
+                }
+            };
+
+            const clearFieldError = (field) => {
+                const control = fieldControls[field];
+                if (!control) return;
+
+                if (control.input) {
+                    control.input.classList.remove('border-rose-300', 'border-rose-400', 'bg-rose-50/20');
+                    control.input.classList.add('border-slate-200', 'bg-slate-50/50', 'hover:border-slate-300');
+                    control.input.setAttribute('aria-invalid', 'false');
+                }
+                if (control.error) {
+                    control.error.textContent = '';
+                    control.error.classList.add('hidden');
+                }
+            };
+
+            Object.keys(fieldControls).forEach((field) => {
+                fieldControls[field].input?.addEventListener('input', () => clearFieldError(field));
+            });
+
+            const showGeneralErrors = (messages) => {
+                if (!errorBox || !errorMessages || messages.length === 0) return;
                 errorMessages.replaceChildren();
                 messages.forEach((msg) => {
                     const p = document.createElement('p');
@@ -208,6 +260,8 @@
             };
 
             const clearErrors = () => {
+                clearFieldError('email');
+                clearFieldError('password');
                 if (!errorBox || !errorMessages) return;
                 errorBox.classList.add('hidden');
                 errorMessages.replaceChildren();
@@ -302,12 +356,34 @@
 
                     if (response.status === 422) {
                         const data = await response.json().catch(() => ({}));
-                        const list = data.errors
-                            ? Object.values(data.errors).flat()
-                            : [data.message || 'Email atau password yang Anda masukkan salah.'];
-                        showErrors(list);
+                        const fieldErrors = data.errors || {};
+                        const extraMessages = [];
+                        let firstInvalidField = null;
+
+                        Object.entries(fieldErrors).forEach(([field, messages]) => {
+                            const firstMessage = Array.isArray(messages) ? messages[0] : messages;
+                            if (!firstMessage) return;
+
+                            if (fieldControls[field]) {
+                                setFieldError(field, firstMessage);
+                                if (!firstInvalidField) {
+                                    firstInvalidField = field;
+                                }
+                            } else {
+                                extraMessages.push(firstMessage);
+                            }
+                        });
+
+                        if (!Object.keys(fieldErrors).length) {
+                            extraMessages.push(data.message || 'Periksa kembali email dan kata sandi Anda.');
+                        }
+
+                        showGeneralErrors(extraMessages);
                         isSubmitting = false;
                         expandButton('idle', true);
+                        if (firstInvalidField && fieldControls[firstInvalidField]?.input) {
+                            fieldControls[firstInvalidField].input.focus();
+                        }
                         return;
                     }
 
@@ -317,7 +393,7 @@
                     }
 
                     if (!response.ok) {
-                        showErrors(['Terjadi gangguan pada server. Silakan coba lagi.']);
+                        showGeneralErrors(['Terjadi gangguan pada server. Silakan coba lagi.']);
                         isSubmitting = false;
                         expandButton('idle', true);
                         return;
@@ -330,7 +406,7 @@
                     window.location.assign(targetUrl);
                 } catch (error) {
                     await ensureMinDelay(350);
-                    showErrors(['Koneksi terputus. Periksa internet Anda lalu coba lagi.']);
+                    showGeneralErrors(['Koneksi terputus. Periksa internet Anda lalu coba lagi.']);
                     isSubmitting = false;
                     expandButton('idle', true);
                 }

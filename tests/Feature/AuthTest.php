@@ -87,11 +87,27 @@ class AuthTest extends TestCase
                 'password' => 'password_keliru',
             ]);
 
-            $response->assertSessionHasErrors('email');
+            $response->assertSessionHasErrors('password');
+            $response->assertSessionDoesntHaveErrors('email');
             $this->assertGuest();
         } finally {
             $user->delete();
         }
+    }
+
+    /**
+     * Memastikan percobaan login dengan email yang tidak terdaftar menampilkan error pada field email.
+     */
+    public function test_user_cannot_login_with_unregistered_email(): void
+    {
+        $response = $this->post('/login', [
+            'email' => 'tidak_terdaftar_'.uniqid().'@example.com',
+            'password' => 'password123',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $response->assertSessionDoesntHaveErrors('password');
+        $this->assertGuest();
     }
 
     /**

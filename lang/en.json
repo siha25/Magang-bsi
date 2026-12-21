@@ -185,5 +185,9 @@
     "Tidak ada data penilaian Pengetahuan Diniyah yang sesuai dengan filter.": "No Islamic Knowledge assessment data matches the filter.",
     "Tidak ada data setoran hafalan yang sesuai dengan filter.": "No memorization submission data matches the filter.",
     "Cabang": "Branch",
-    "Pendidikan Ansuh | Yayasan Rumah Harapan": "Ansuh Education | Rumah Harapan Foundation"
+    "Pendidikan Ansuh | Yayasan Rumah Harapan": "Ansuh Education | Rumah Harapan Foundation",
+    "Konfirmasi Keluar": "Confirm Logout",
+    "Apakah Anda yakin ingin keluar dari sistem?": "Are you sure you want to log out of the system?",
+    "Ya, Keluar": "Yes, Log Out",
+    "Batal": "Cancel"
 }

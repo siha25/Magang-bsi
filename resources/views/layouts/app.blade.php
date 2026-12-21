@@ -192,5 +192,6 @@
             }
         });
     </script>
+    @include('layouts.partials.logout-confirm')
 </body>
 </html>

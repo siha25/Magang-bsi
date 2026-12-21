@@ -173,7 +173,7 @@
 
                 {{-- 4. Tombol Logout --}}
                 <div class="pt-1 border-t border-slate-100">
-                    <form action="{{ route('logout') }}" method="POST" class="m-0">
+                    <form action="{{ route('logout') }}" method="POST" class="m-0" data-logout-form>
                         @csrf
                         <button type="submit" 
                                 role="menuitem"

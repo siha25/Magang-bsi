@@ -4,6 +4,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Shared\Auth\CabangSession;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,19 +42,28 @@ class AuthController extends Controller
         ], [
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
-            'password.required' => 'Password wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
         $this->ensureIsNotRateLimited($request);
 
         $remember = $request->boolean('remember');
+        $user = User::where('email', $credentials['email'])->first();
+
+        if (! $user) {
+            RateLimiter::hit($this->throttleKey($request), 60);
+
+            throw ValidationException::withMessages([
+                'email' => 'Alamat email tidak ditemukan atau belum terdaftar.',
+            ]);
+        }
 
         // Melakukan autentikasi kredensial dasar
         if (! Auth::attempt($credentials, $remember)) {
             RateLimiter::hit($this->throttleKey($request), 60);
 
             throw ValidationException::withMessages([
-                'email' => 'Email atau password yang Anda masukkan salah.',
+                'password' => 'Kata sandi yang Anda masukkan salah.',
             ]);
         }
 
