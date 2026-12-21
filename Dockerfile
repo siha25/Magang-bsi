@@ -52,7 +52,7 @@ WORKDIR /app
 
 COPY . .
 
-RUN rm -rf vendor node_modules public/build public/hot .env .env.backup .env.production \
+RUN rm -rf vendor node_modules public/build public/hot .env .env.backup .env.production bootstrap/cache/*.php \
     && mkdir -p storage/framework/sessions \
         storage/framework/views \
         storage/framework/cache/data \
