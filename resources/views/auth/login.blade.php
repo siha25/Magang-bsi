@@ -156,12 +156,6 @@
                                 <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
                             </svg>
                         </span>
-                        <span id="login-btn-done" class="hidden items-center justify-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                            </svg>
-                            <span>Selesai</span>
-                        </span>
                     </button>
                 </div>
             </form>
@@ -192,11 +186,10 @@
             const submitBtn = document.getElementById('login-submit-btn');
             const idleState = document.getElementById('login-btn-idle');
             const spinnerState = document.getElementById('login-btn-spinner');
-            const doneState = document.getElementById('login-btn-done');
             const errorBox = document.getElementById('login-error-box');
             const errorMessages = document.getElementById('login-error-messages');
 
-            if (!loginForm || !submitBtn || !idleState || !spinnerState || !doneState) {
+            if (!loginForm || !submitBtn || !idleState || !spinnerState) {
                 return;
             }
 
@@ -226,9 +219,6 @@
 
                 spinnerState.classList.toggle('hidden', state !== 'loading');
                 spinnerState.classList.toggle('inline-flex', state === 'loading');
-
-                doneState.classList.toggle('hidden', state !== 'done');
-                doneState.classList.toggle('inline-flex', state === 'done');
             };
 
             const morphToLoading = () => {
@@ -333,14 +323,11 @@
                         return;
                     }
 
-                    expandButton('done', false);
                     const targetUrl = response.url && !response.url.endsWith('/login')
                         ? response.url
                         : '/dashboard';
 
-                    setTimeout(() => {
-                        window.location.assign(targetUrl);
-                    }, 550);
+                    window.location.assign(targetUrl);
                 } catch (error) {
                     await ensureMinDelay(350);
                     showErrors(['Koneksi terputus. Periksa internet Anda lalu coba lagi.']);
