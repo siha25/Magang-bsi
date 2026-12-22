@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use App\Models\Asrama;
 use App\Models\Mustahiq;
 use App\Models\User;
-use App\Services\NomorIndukGenerator;
+use App\Shared\Services\NomorIndukGenerator;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;

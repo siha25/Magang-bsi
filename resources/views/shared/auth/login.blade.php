@@ -33,7 +33,7 @@
             {{-- Header: Logo, Nama Aplikasi, Yayasan & Judul Masuk --}}
             <div class="text-center mb-6">
                 <div class="inline-flex w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 items-center justify-center text-white shadow-xs shadow-emerald-600/20 mb-3.5">
-                    <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg width="24" height="24" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                     </svg>
                 </div>
@@ -55,24 +55,26 @@
                 </div>
             @endif
 
-            {{-- Alert Kesalahan Login --}}
-            @if ($errors->any())
-                <div class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs">
-                    <div class="flex items-start gap-2.5">
-                        <svg class="w-4 h-4 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                        <div class="space-y-0.5 leading-relaxed">
-                            @foreach ($errors->all() as $error)
-                                <p>{{ $error }}</p>
-                            @endforeach
-                        </div>
+            @php
+                $generalErrors = collect($errors->getMessages())->except(['email', 'password'])->flatten();
+            @endphp
+
+            {{-- Alert Kesalahan Login Umum --}}
+            <div id="login-error-box" class="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200/80 text-rose-800 text-xs {{ $generalErrors->isNotEmpty() ? '' : 'hidden' }}" role="alert">
+                <div class="flex items-start gap-2.5">
+                    <svg class="w-4 h-4 shrink-0 text-rose-600 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    <div id="login-error-messages" class="space-y-0.5 leading-relaxed">
+                        @foreach ($generalErrors as $error)
+                            <p>{{ $error }}</p>
+                        @endforeach
                     </div>
                 </div>
-            @endif
+            </div>
 
             {{-- Formulir Login --}}
-            <form action="{{ route('login') }}" method="POST" class="space-y-4" novalidate>
+            <form id="login-form" action="{{ route('login') }}" method="POST" class="space-y-4" novalidate>
                 @csrf
 
                 {{-- Input Email --}}
@@ -93,8 +95,10 @@
                                required 
                                value="{{ old('email') }}"
                                placeholder="nama@rumahharapan.org" 
-                               class="w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('email') ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
+                               aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}"
+                               class="w-full h-11 pl-10 pr-3.5 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('email') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
                     </div>
+                    <p id="email-error" class="text-xs font-medium text-rose-600 {{ $errors->has('email') ? '' : 'hidden' }}">{{ $errors->first('email') }}</p>
                 </div>
 
                 {{-- Input Password --}}
@@ -114,7 +118,8 @@
                                autocomplete="current-password" 
                                required 
                                placeholder="••••••••" 
-                               class="w-full h-11 pl-10 pr-10 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('password') ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
+                               aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}"
+                               class="w-full h-11 pl-10 pr-10 rounded-xl border text-sm text-slate-800 transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 {{ $errors->has('password') ? 'border-rose-400 bg-rose-50/20' : 'border-slate-200 bg-slate-50/50 hover:border-slate-300' }}">
                         <button type="button" 
                                 onclick="togglePasswordVisibility()" 
                                 class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer focus:outline-none"
@@ -128,6 +133,7 @@
                             </svg>
                         </button>
                     </div>
+                    <p id="password-error" class="text-xs font-medium text-rose-600 {{ $errors->has('password') ? '' : 'hidden' }}">{{ $errors->first('password') }}</p>
                 </div>
 
                 {{-- Checkbox Remember Me --}}
@@ -142,13 +148,22 @@
                 </div>
 
                 {{-- Tombol Submit --}}
-                <div class="pt-1.5">
-                    <button type="submit" 
-                            class="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-xs transition-colors cursor-pointer">
-                        <span>Masuk ke Sistem</span>
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                        </svg>
+                <div class="pt-1.5 flex justify-center">
+                    <button type="submit"
+                            id="login-submit-btn"
+                            class="w-full h-11 flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-xs cursor-pointer overflow-hidden whitespace-nowrap transition-[width,border-radius,background-color,box-shadow] duration-300 ease-out">
+                        <span id="login-btn-idle" class="inline-flex items-center justify-center gap-2">
+                            <span>Masuk ke Sistem</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                            </svg>
+                        </span>
+                        <span id="login-btn-spinner" class="hidden items-center justify-center" aria-hidden="true">
+                            <svg class="w-5 h-5 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                            </svg>
+                        </span>
                     </button>
                 </div>
             </form>
@@ -160,7 +175,7 @@
         </div>
     </div>
 
-    {{-- Script Ringan Toggle Password --}}
+    {{-- Script Toggle Password & Morphing Loading Submit --}}
     <script>
         function togglePasswordVisibility() {
             const passwordInput = document.getElementById('password');
@@ -173,8 +188,231 @@
                 eyeSlashIcon.classList.toggle('hidden', !isPassword);
             }
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const loginForm = document.getElementById('login-form');
+            const submitBtn = document.getElementById('login-submit-btn');
+            const idleState = document.getElementById('login-btn-idle');
+            const spinnerState = document.getElementById('login-btn-spinner');
+            const errorBox = document.getElementById('login-error-box');
+            const errorMessages = document.getElementById('login-error-messages');
+            const fieldControls = {
+                email: {
+                    input: document.getElementById('email'),
+                    error: document.getElementById('email-error'),
+                },
+                password: {
+                    input: document.getElementById('password'),
+                    error: document.getElementById('password-error'),
+                },
+            };
+
+            if (!loginForm || !submitBtn || !idleState || !spinnerState) {
+                return;
+            }
+
+            let isSubmitting = false;
+            let widthResetTimer = null;
+
+            const setFieldError = (field, message) => {
+                const control = fieldControls[field];
+                if (!control) return;
+
+                if (control.input) {
+                    control.input.classList.remove('border-slate-200', 'bg-slate-50/50', 'hover:border-slate-300');
+                    control.input.classList.add('border-rose-400', 'bg-rose-50/20');
+                    control.input.setAttribute('aria-invalid', 'true');
+                }
+                if (control.error) {
+                    control.error.textContent = message;
+                    control.error.classList.remove('hidden');
+                }
+            };
+
+            const clearFieldError = (field) => {
+                const control = fieldControls[field];
+                if (!control) return;
+
+                if (control.input) {
+                    control.input.classList.remove('border-rose-300', 'border-rose-400', 'bg-rose-50/20');
+                    control.input.classList.add('border-slate-200', 'bg-slate-50/50', 'hover:border-slate-300');
+                    control.input.setAttribute('aria-invalid', 'false');
+                }
+                if (control.error) {
+                    control.error.textContent = '';
+                    control.error.classList.add('hidden');
+                }
+            };
+
+            Object.keys(fieldControls).forEach((field) => {
+                fieldControls[field].input?.addEventListener('input', () => clearFieldError(field));
+            });
+
+            const showGeneralErrors = (messages) => {
+                if (!errorBox || !errorMessages || messages.length === 0) return;
+                errorMessages.replaceChildren();
+                messages.forEach((msg) => {
+                    const p = document.createElement('p');
+                    p.textContent = msg;
+                    errorMessages.appendChild(p);
+                });
+                errorBox.classList.remove('hidden');
+            };
+
+            const clearErrors = () => {
+                clearFieldError('email');
+                clearFieldError('password');
+                if (!errorBox || !errorMessages) return;
+                errorBox.classList.add('hidden');
+                errorMessages.replaceChildren();
+            };
+
+            const setVisualState = (state) => {
+                idleState.classList.toggle('hidden', state !== 'idle');
+                idleState.classList.toggle('inline-flex', state === 'idle');
+
+                spinnerState.classList.toggle('hidden', state !== 'loading');
+                spinnerState.classList.toggle('inline-flex', state === 'loading');
+            };
+
+            const morphToLoading = () => {
+                if (widthResetTimer) {
+                    clearTimeout(widthResetTimer);
+                    widthResetTimer = null;
+                }
+
+                const fullWidth = submitBtn.parentElement ? submitBtn.parentElement.clientWidth : submitBtn.offsetWidth;
+                submitBtn.style.width = fullWidth + 'px';
+                void submitBtn.offsetWidth;
+
+                setVisualState('loading');
+                submitBtn.style.width = '44px';
+                submitBtn.classList.remove('rounded-xl');
+                submitBtn.classList.add('rounded-full', 'cursor-wait');
+                submitBtn.setAttribute('aria-busy', 'true');
+            };
+
+            const expandButton = (state, clearInlineWidthAfter = false) => {
+                setVisualState(state);
+                submitBtn.classList.remove('rounded-full', 'cursor-wait');
+                submitBtn.classList.add('rounded-xl');
+                submitBtn.removeAttribute('aria-busy');
+
+                const targetWidth = submitBtn.parentElement ? submitBtn.parentElement.clientWidth : 0;
+                submitBtn.style.width = targetWidth ? targetWidth + 'px' : '';
+
+                if (clearInlineWidthAfter) {
+                    widthResetTimer = setTimeout(() => {
+                        if (!isSubmitting) {
+                            submitBtn.style.width = '';
+                        }
+                    }, 320);
+                }
+            };
+
+            window.addEventListener('pageshow', () => {
+                isSubmitting = false;
+                submitBtn.style.width = '';
+                submitBtn.classList.remove('rounded-full', 'cursor-wait');
+                submitBtn.classList.add('rounded-xl');
+                submitBtn.removeAttribute('aria-busy');
+                setVisualState('idle');
+            });
+
+            loginForm.addEventListener('submit', async (event) => {
+                if (typeof window.fetch !== 'function') {
+                    return;
+                }
+
+                event.preventDefault();
+                if (isSubmitting) {
+                    return;
+                }
+
+                isSubmitting = true;
+                clearErrors();
+                morphToLoading();
+
+                const startedAt = Date.now();
+                const ensureMinDelay = async (minMs) => {
+                    const remaining = minMs - (Date.now() - startedAt);
+                    if (remaining > 0) {
+                        await new Promise((resolve) => setTimeout(resolve, remaining));
+                    }
+                };
+
+                try {
+                    const response = await fetch(loginForm.action, {
+                        method: 'POST',
+                        body: new FormData(loginForm),
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        credentials: 'same-origin',
+                    });
+
+                    await ensureMinDelay(450);
+
+                    if (response.status === 422) {
+                        const data = await response.json().catch(() => ({}));
+                        const fieldErrors = data.errors || {};
+                        const extraMessages = [];
+                        let firstInvalidField = null;
+
+                        Object.entries(fieldErrors).forEach(([field, messages]) => {
+                            const firstMessage = Array.isArray(messages) ? messages[0] : messages;
+                            if (!firstMessage) return;
+
+                            if (fieldControls[field]) {
+                                setFieldError(field, firstMessage);
+                                if (!firstInvalidField) {
+                                    firstInvalidField = field;
+                                }
+                            } else {
+                                extraMessages.push(firstMessage);
+                            }
+                        });
+
+                        if (!Object.keys(fieldErrors).length) {
+                            extraMessages.push(data.message || 'Periksa kembali email dan kata sandi Anda.');
+                        }
+
+                        showGeneralErrors(extraMessages);
+                        isSubmitting = false;
+                        expandButton('idle', true);
+                        if (firstInvalidField && fieldControls[firstInvalidField]?.input) {
+                            fieldControls[firstInvalidField].input.focus();
+                        }
+                        return;
+                    }
+
+                    if (response.status === 419) {
+                        window.location.reload();
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        showGeneralErrors(['Terjadi gangguan pada server. Silakan coba lagi.']);
+                        isSubmitting = false;
+                        expandButton('idle', true);
+                        return;
+                    }
+
+                    const targetUrl = response.url && !response.url.endsWith('/login')
+                        ? response.url
+                        : '/dashboard';
+
+                    window.location.assign(targetUrl);
+                } catch (error) {
+                    await ensureMinDelay(350);
+                    showGeneralErrors(['Koneksi terputus. Periksa internet Anda lalu coba lagi.']);
+                    isSubmitting = false;
+                    expandButton('idle', true);
+                }
+            });
+        });
     </script>
 
 </body>
 </html>
-

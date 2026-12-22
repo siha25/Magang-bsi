@@ -2,7 +2,7 @@
 
 namespace Tests\Unit;
 
-use App\Services\NomorIndukGenerator;
+use App\Shared\Services\NomorIndukGenerator;
 use Carbon\Carbon;
 use InvalidArgumentException;
 use Tests\TestCase;

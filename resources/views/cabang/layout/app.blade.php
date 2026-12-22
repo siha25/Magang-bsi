@@ -75,7 +75,7 @@
             </main>
 
             {{-- Footer Aplikasi --}}
-            @include('layouts.partials.footer')
+            @include('shared.layouts.partials.footer')
         </div>
     </div>
 
@@ -157,7 +157,7 @@
             }
         });
     </script>
-    @include('layouts.partials.logout-confirm')
+    @include('shared.layouts.partials.logout-confirm')
     @stack('scripts')
 </body>
 </html>

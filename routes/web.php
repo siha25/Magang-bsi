@@ -2,6 +2,10 @@
 
 // BAGIAN: SHARED - Definisi Rute Operasional Sistem Multi-Cabang & Pusat
 
+use App\AdminPusat\Controllers\CabangController;
+use App\AdminPusat\Controllers\KategoriKegiatanController as PusatKategoriKegiatanController;
+use App\AdminPusat\Controllers\KelolaCabangController as PusatKelolaCabangController;
+use App\AdminPusat\Controllers\UserController;
 use App\Cabang\Controllers\AnakAsuhController as CabangAnakAsuhController;
 use App\Cabang\Controllers\DashboardController as CabangDashboardController;
 use App\Cabang\Controllers\DiniyahController as CabangDiniyahController;
@@ -10,28 +14,24 @@ use App\Cabang\Controllers\HafalanQuranController as CabangHafalanQuranControlle
 use App\Cabang\Controllers\KegiatanHarianController as CabangKegiatanHarianController;
 use App\Cabang\Controllers\PengaturanController;
 use App\Cabang\Controllers\ProfilCabangController;
-use App\Http\Controllers\AnakAsuhController;
-use App\Http\Controllers\AsramaController;
-use App\Http\Controllers\AuthController;
-use App\Http\Controllers\CabangController;
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\DokumentasiKegiatanController;
-use App\Http\Controllers\EvaluasiDiniyahController;
-use App\Http\Controllers\KegiatanHarianController;
-use App\Http\Controllers\LandingController;
-use App\Http\Controllers\MustahiqController;
-use App\Http\Controllers\UserController;
-use App\Pusat\Controllers\DashboardController as PusatDashboardController;
-use App\Pusat\Controllers\EvaluasiDiniyahController as PusatEvaluasiDiniyahController;
-use App\Pusat\Controllers\HafalanHadistController as PusatHafalanHadistController;
-use App\Pusat\Controllers\KategoriKegiatanController as PusatKategoriKegiatanController;
-use App\Pusat\Controllers\KelolaCabangController as PusatKelolaCabangController;
-use App\Pusat\Controllers\LaporanController as PusatLaporanController;
-use App\Pusat\Controllers\MonitoringDiniyahController as PusatMonitoringDiniyahController;
-use App\Pusat\Controllers\MonitoringKegiatanController as PusatMonitoringKegiatanController;
-use App\Pusat\Controllers\PengaturanController as PusatPengaturanController;
-use App\Pusat\Controllers\ProfilController as PusatProfilController;
-use App\Pusat\Controllers\ReviewHafalanController as PusatReviewHafalanController;
+use App\Shared\Controllers\AnakAsuhController;
+use App\Shared\Controllers\AsramaController;
+use App\Shared\Controllers\AuthController;
+use App\Shared\Controllers\DashboardController;
+use App\Shared\Controllers\DokumentasiKegiatanController;
+use App\Shared\Controllers\EvaluasiDiniyahController;
+use App\Shared\Controllers\KegiatanHarianController;
+use App\Shared\Controllers\LandingController;
+use App\Shared\Controllers\MustahiqController;
+use App\Shared\Pusat\Controllers\DashboardController as PusatDashboardController;
+use App\Shared\Pusat\Controllers\EvaluasiDiniyahController as PusatEvaluasiDiniyahController;
+use App\Shared\Pusat\Controllers\HafalanHadistController as PusatHafalanHadistController;
+use App\Shared\Pusat\Controllers\LaporanController as PusatLaporanController;
+use App\Shared\Pusat\Controllers\MonitoringDiniyahController as PusatMonitoringDiniyahController;
+use App\Shared\Pusat\Controllers\MonitoringKegiatanController as PusatMonitoringKegiatanController;
+use App\Shared\Pusat\Controllers\PengaturanController as PusatPengaturanController;
+use App\Shared\Pusat\Controllers\ProfilController as PusatProfilController;
+use App\Shared\Pusat\Controllers\ReviewHafalanController as PusatReviewHafalanController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Awal Publik (Landing Page)

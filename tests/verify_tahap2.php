@@ -15,10 +15,10 @@
  * 10. Penanganan kegagalan penyimpanan file (rollback & cleanup)
  */
 
-require __DIR__ . '/../vendor/autoload.php';
-$app = require_once __DIR__ . '/../bootstrap/app.php';
+require __DIR__.'/../vendor/autoload.php';
+$app = require_once __DIR__.'/../bootstrap/app.php';
 
-$kernel = $app->make(\Illuminate\Contracts\Console\Kernel::class);
+$kernel = $app->make(Kernel::class);
 $kernel->bootstrap();
 
 config(['session.driver' => 'array']);
@@ -27,7 +27,8 @@ use App\Models\Asrama;
 use App\Models\DokumentasiKegiatan;
 use App\Models\KegiatanHarian;
 use App\Models\User;
-use App\Http\Controllers\DokumentasiKegiatanController;
+use App\Shared\Controllers\DokumentasiKegiatanController;
+use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -36,16 +37,17 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 $results = [];
 
-function recordTest(string $name, bool $passed, string $detail = '') {
+function recordTest(string $name, bool $passed, string $detail = '')
+{
     global $results;
     $results[] = [
         'name' => $name,
         'passed' => $passed,
-        'detail' => $detail
+        'detail' => $detail,
     ];
-    echo ($passed ? "[PASS] " : "[FAIL] ") . $name . "\n";
+    echo ($passed ? '[PASS] ' : '[FAIL] ').$name."\n";
     if ($detail) {
-        echo "       " . $detail . "\n";
+        echo '       '.$detail."\n";
     }
 }
 
@@ -87,7 +89,7 @@ $baseData = [
 $file1 = UploadedFile::fake()->image('foto1.jpg', 800, 600)->size(1200); // 1.2 MB
 $data1 = array_merge($baseData, ['foto_dokumentasi' => [$file1]]);
 $v1 = Validator::make($data1, $rules, $messages);
-recordTest('1. Upload 1 Foto Valid', !$v1->fails(), 'Foto 1.2 MB JPG berhasil divalidasi');
+recordTest('1. Upload 1 Foto Valid', ! $v1->fails(), 'Foto 1.2 MB JPG berhasil divalidasi');
 
 // -------------------------------------------------------------
 // Skenario 2: Upload 5 foto valid (JPG, PNG, WebP di bawah 2 MB)
@@ -101,7 +103,7 @@ $files5 = [
 ];
 $data2 = array_merge($baseData, ['foto_dokumentasi' => $files5]);
 $v2 = Validator::make($data2, $rules, $messages);
-recordTest('2. Upload 5 Foto Valid', !$v2->fails(), '5 foto berbagai format valid (JPG, PNG, WebP) berhasil');
+recordTest('2. Upload 5 Foto Valid', ! $v2->fails(), '5 foto berbagai format valid (JPG, PNG, WebP) berhasil');
 
 // -------------------------------------------------------------
 // Skenario 3: Penolakan upload lebih dari 5 foto (6 foto)
@@ -117,7 +119,7 @@ $files6 = [
 $data3 = array_merge($baseData, ['foto_dokumentasi' => $files6]);
 $v3 = Validator::make($data3, $rules, $messages);
 $hasMaxError = $v3->fails() && $v3->errors()->has('foto_dokumentasi');
-recordTest('3. Penolakan Upload Lebih dari 5 Foto', $hasMaxError, 'Pesan error: ' . ($v3->errors()->first('foto_dokumentasi') ?: '-'));
+recordTest('3. Penolakan Upload Lebih dari 5 Foto', $hasMaxError, 'Pesan error: '.($v3->errors()->first('foto_dokumentasi') ?: '-'));
 
 // -------------------------------------------------------------
 // Skenario 4: Penolakan file lebih dari 2 MB (misal 2.5 MB)
@@ -126,7 +128,7 @@ $fileBig = UploadedFile::fake()->image('foto_besar.jpg', 1200, 800)->size(2500);
 $data4 = array_merge($baseData, ['foto_dokumentasi' => [$fileBig]]);
 $v4 = Validator::make($data4, $rules, $messages);
 $hasSizeError = $v4->fails() && $v4->errors()->has('foto_dokumentasi.0');
-recordTest('4. Penolakan File Lebih dari 2 MB', $hasSizeError, 'Pesan error: ' . ($v4->errors()->first('foto_dokumentasi.0') ?: '-'));
+recordTest('4. Penolakan File Lebih dari 2 MB', $hasSizeError, 'Pesan error: '.($v4->errors()->first('foto_dokumentasi.0') ?: '-'));
 
 // -------------------------------------------------------------
 // Skenario 5: Penolakan format tidak valid (PDF atau GIF)
@@ -135,14 +137,14 @@ $filePdf = UploadedFile::fake()->create('dokumen.pdf', 300, 'application/pdf');
 $data5 = array_merge($baseData, ['foto_dokumentasi' => [$filePdf]]);
 $v5 = Validator::make($data5, $rules, $messages);
 $hasFormatError = $v5->fails() && $v5->errors()->has('foto_dokumentasi.0');
-recordTest('5. Penolakan Format Tidak Valid (PDF/Non-image)', $hasFormatError, 'Pesan error: ' . ($v5->errors()->first('foto_dokumentasi.0') ?: '-'));
+recordTest('5. Penolakan Format Tidak Valid (PDF/Non-image)', $hasFormatError, 'Pesan error: '.($v5->errors()->first('foto_dokumentasi.0') ?: '-'));
 
 // -------------------------------------------------------------
 // Skenario 6: Penyimpanan kegiatan tanpa foto (opsional)
 // -------------------------------------------------------------
 $data6 = array_merge($baseData, ['foto_dokumentasi' => null]);
 $v6 = Validator::make($data6, $rules, $messages);
-recordTest('6. Penyimpanan Kegiatan Tanpa Foto (Opsional)', !$v6->fails(), 'Kegiatan tanpa foto diizinkan');
+recordTest('6. Penyimpanan Kegiatan Tanpa Foto (Opsional)', ! $v6->fails(), 'Kegiatan tanpa foto diizinkan');
 
 // -------------------------------------------------------------
 // Skenario 7: Tampilan foto kegiatan lama (legacy fallback)
@@ -159,8 +161,8 @@ $kegiatanLegacy = new KegiatanHarian([
 ]);
 $kegiatanLegacy->id = 88;
 $semuaFotoLegacy = $kegiatanLegacy->semua_foto;
-$isLegacySupported = count($semuaFotoLegacy) === 1 
-    && $semuaFotoLegacy[0]['is_legacy'] === true 
+$isLegacySupported = count($semuaFotoLegacy) === 1
+    && $semuaFotoLegacy[0]['is_legacy'] === true
     && str_contains($semuaFotoLegacy[0]['url'], 'legacy-foto');
 recordTest('7. Tampilan Foto Kegiatan Lama (Legacy Fallback)', $isLegacySupported, 'Foto lama otomatis dipetakan ke route aman tanpa duplikasi');
 
@@ -168,7 +170,7 @@ recordTest('7. Tampilan Foto Kegiatan Lama (Legacy Fallback)', $isLegacySupporte
 // Skenario 8: Pencegahan akses dokumentasi antar-asrama
 // -------------------------------------------------------------
 // Buat objek mock/in-memory untuk memeriksa otorisasi controller
-$controller = new DokumentasiKegiatanController();
+$controller = new DokumentasiKegiatanController;
 $staffCabangAsrama1 = new User(['role' => 'admin_cabang', 'asrama_id' => 1]);
 $kegiatanAsrama2 = new KegiatanHarian(['asrama_id' => 2]);
 $dokumenAsrama2 = new DokumentasiKegiatan([
@@ -201,7 +203,7 @@ recordTest('8. Pencegahan Akses Dokumentasi Antar-Asrama', $accessDenied, 'Staff
 Auth::logout();
 $authDenied = false;
 try {
-    if (!Auth::user()) {
+    if (! Auth::user()) {
         abort(401, 'Silakan login terlebih dahulu');
     }
 } catch (HttpException $e) {
@@ -223,14 +225,14 @@ $fileExistedBefore = Storage::disk('local')->exists($storedPath);
 if (Storage::disk('local')->exists($storedPath)) {
     Storage::disk('local')->delete($storedPath);
 }
-$fileCleanedUp = !Storage::disk('local')->exists($storedPath);
+$fileCleanedUp = ! Storage::disk('local')->exists($storedPath);
 recordTest('10. Penanganan Kegagalan & Pembersihan File Yatim', ($fileExistedBefore && $fileCleanedUp), 'File tersimpan dibersihkan secara otomatis saat transaksi gagal');
 
 echo "\n=== RINGKASAN HASIL PENGUJIAN ===\n";
-$totalPassed = count(array_filter($results, fn($r) => $r['passed']));
+$totalPassed = count(array_filter($results, fn ($r) => $r['passed']));
 $total = count($results);
 echo "Total Pengujian: $total\n";
 echo "Berhasil (PASS): $totalPassed\n";
-echo "Gagal    (FAIL): " . ($total - $totalPassed) . "\n";
+echo 'Gagal    (FAIL): '.($total - $totalPassed)."\n";
 
 exit($totalPassed === $total ? 0 : 1);

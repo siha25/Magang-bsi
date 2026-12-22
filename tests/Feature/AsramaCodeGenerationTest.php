@@ -4,7 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Asrama;
 use App\Models\User;
-use App\Services\AsramaCodeGenerator;
+use App\Shared\Services\AsramaCodeGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
