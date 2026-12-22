@@ -8,15 +8,15 @@
 <div class="space-y-6">
 
     {{-- Banner Hero Pengurus Pusat --}}
-    <div class="relative overflow-hidden rounded-3xl p-6 sm:p-10 text-white shadow-xl"
+    <div class="relative overflow-hidden rounded-3xl p-5 sm:p-8 lg:p-10 text-white shadow-xl"
          style="background: radial-gradient(ellipse 40% 70% at 80% 50%, rgba(217,119,6,.25) 0%, transparent 65%), linear-gradient(135deg, #064e3b 0%, #056a4c 55%, #044a3f 100%);">
-        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-            <div class="flex-1">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-emerald-100 mb-3">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-5">
+            <div class="flex-1 min-w-0">
+                <div class="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/10 border border-white/20 text-[11px] sm:text-xs font-semibold text-emerald-100 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                     <span>Monitoring Nasional &bull; {{ $dashboardData['total_cabang_aktif'] }} Cabang Aktif</span>
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-2">
+                <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight text-white mb-2 leading-snug">
                     Monitoring Operasional Multi-Cabang
                 </h1>
                 <p class="text-xs sm:text-sm text-emerald-100/90 leading-relaxed max-w-2xl">
@@ -25,7 +25,7 @@
             </div>
 
             {{-- Filter KKM --}}
-            <form method="GET" action="{{ route('pusat.dashboard') }}" class="flex items-center gap-2 bg-white/10 backdrop-blur-xs p-2.5 rounded-2xl border border-white/20">
+            <form method="GET" action="{{ route('pusat.dashboard') }}" class="w-full md:w-auto flex items-center justify-between md:justify-start gap-2.5 bg-white/10 backdrop-blur-xs p-2.5 rounded-2xl border border-white/20 shrink-0">
                 @if(!empty($activityMonitoring['filters']['asrama_id']))
                     <input type="hidden" name="asrama_id" value="{{ $activityMonitoring['filters']['asrama_id'] }}">
                 @endif
@@ -36,12 +36,14 @@
                 @if(!empty($activityMonitoring['filters']['kategori']))
                     <input type="hidden" name="kategori" value="{{ $activityMonitoring['filters']['kategori'] }}">
                 @endif
-                <label for="kkm" class="text-xs font-medium text-emerald-100 whitespace-nowrap">Batas KKM:</label>
-                <input type="number" step="0.5" min="0" max="100" name="kkm" id="kkm" value="{{ $kkm }}"
-                       class="w-16 px-2.5 py-1.5 bg-white text-slate-800 font-bold text-xs rounded-xl focus:ring-2 focus:ring-orange-400 outline-none text-center">
-                <button type="submit" class="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors">
-                    Terapkan
-                </button>
+                <label for="kkm" class="text-xs font-medium text-emerald-100 whitespace-nowrap pl-1">Batas KKM:</label>
+                <div class="flex items-center gap-2">
+                    <input type="number" step="0.5" min="0" max="100" name="kkm" id="kkm" value="{{ $kkm }}"
+                           class="w-16 h-9 px-2.5 bg-white text-slate-800 font-bold text-xs rounded-xl focus:ring-2 focus:ring-orange-400 outline-none text-center">
+                    <button type="submit" class="h-9 px-3.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer whitespace-nowrap">
+                        Terapkan
+                    </button>
+                </div>
             </form>
         </div>
     </div>
@@ -185,7 +187,7 @@
             <div class="lg:col-span-3">
                 <label for="filter-asrama" class="block text-[11px] font-semibold text-slate-600 mb-1">Asrama</label>
                 <select id="filter-asrama" name="asrama_id"
-                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                     <option value="">Seluruh Asrama</option>
                     @foreach($asramas as $cabang)
                         <option value="{{ $cabang->id }}" @selected((int) $monFilters['asrama_id'] === (int) $cabang->id)>
@@ -199,7 +201,7 @@
             <div class="lg:col-span-2">
                 <label for="filter-periode" class="block text-[11px] font-semibold text-slate-600 mb-1">Periode</label>
                 <select id="filter-periode" name="periode"
-                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                     <option value="satu_hari" @selected($monFilters['periode'] === 'satu_hari')>Satu Hari</option>
                     <option value="7_hari" @selected($monFilters['periode'] === '7_hari')>7 Hari Terakhir</option>
                     <option value="30_hari" @selected($monFilters['periode'] === '30_hari')>30 Hari Terakhir</option>
@@ -212,7 +214,7 @@
             <div id="wrap-filter-tanggal" class="lg:col-span-2 {{ $monFilters['periode'] === 'satu_hari' ? '' : 'hidden' }}">
                 <label for="filter-tanggal" class="block text-[11px] font-semibold text-slate-600 mb-1">Tanggal</label>
                 <input type="date" id="filter-tanggal" name="tanggal" value="{{ $monFilters['tanggal'] }}"
-                       class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                       class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
             </div>
 
             {{-- Filter Rentang Tanggal --}}
@@ -220,19 +222,19 @@
                 <div>
                     <label for="filter-tanggal-mulai" class="block text-[11px] font-semibold text-slate-600 mb-1">Dari</label>
                     <input type="date" id="filter-tanggal-mulai" name="tanggal_mulai" value="{{ $monFilters['tanggal_mulai'] }}"
-                           class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                           class="w-full h-10 px-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
                 <div>
                     <label for="filter-tanggal-selesai" class="block text-[11px] font-semibold text-slate-600 mb-1">Sampai</label>
                     <input type="date" id="filter-tanggal-selesai" name="tanggal_selesai" value="{{ $monFilters['tanggal_selesai'] }}"
-                           class="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                           class="w-full h-10 px-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                 </div>
             </div>
 
             {{-- Info Periode Preset --}}
             <div id="wrap-filter-preset-info" class="lg:col-span-2 {{ in_array($monFilters['periode'], ['7_hari', '30_hari', 'bulan_ini'], true) ? '' : 'hidden' }}">
                 <span class="block text-[11px] font-semibold text-slate-600 mb-1">Cakupan Hari</span>
-                <div class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-600 truncate">
+                <div class="h-10 px-3 flex items-center bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-600 truncate">
                     {{ $activityMonitoring['period_days_count'] }} hari ({{ $activityMonitoring['periode_text'] }})
                 </div>
             </div>
@@ -241,7 +243,7 @@
             <div class="lg:col-span-3">
                 <label for="filter-kategori" class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori Kegiatan</label>
                 <select id="filter-kategori" name="kategori"
-                        class="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                        class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:ring-2 focus:ring-emerald-500 outline-none">
                     <option value="">Semua Kategori</option>
                     @foreach($activityMonitoring['all_categories'] as $cat)
                         <option value="{{ $cat['kode'] }}" @selected($monFilters['kategori'] === $cat['kode'])>
@@ -254,7 +256,7 @@
             {{-- Tombol Aksi Filter --}}
             <div class="lg:col-span-2 flex items-center gap-2">
                 <button type="submit"
-                        class="flex-1 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors">
+                        class="h-10 flex-1 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-xs transition-colors cursor-pointer">
                     Terapkan
                 </button>
                 <a href="{{ route('pusat.dashboard', ['kkm' => $kkm]) }}#monitoring-aktivitas-asrama"

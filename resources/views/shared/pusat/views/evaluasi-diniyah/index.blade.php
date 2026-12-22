@@ -40,13 +40,15 @@
         </div>
 
         {{-- Form Ganti Batas KKM --}}
-        <form method="GET" action="{{ route('pusat.evaluasi-diniyah.index') }}" class="flex items-center gap-2 bg-white p-2 rounded-2xl border border-emerald-100 shadow-xs self-start sm:self-auto">
+        <form method="GET" action="{{ route('pusat.evaluasi-diniyah.index') }}" class="w-full sm:w-auto flex items-center justify-between sm:justify-start gap-2 bg-white p-2 rounded-2xl border border-emerald-100 shadow-xs">
             <label for="kkm" class="text-xs font-semibold text-slate-600 whitespace-nowrap pl-2">Standar KKM:</label>
-            <input type="number" step="0.5" min="0" max="100" name="kkm" id="kkm" value="{{ $kkm }}"
-                   class="w-16 px-2.5 py-1.5 bg-slate-50 text-slate-800 font-bold text-xs rounded-xl border border-slate-200 focus:bg-white focus:border-emerald-500 outline-none text-center">
-            <button type="submit" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors">
-                Ubah
-            </button>
+            <div class="flex items-center gap-2">
+                <input type="number" step="0.5" min="0" max="100" name="kkm" id="kkm" value="{{ $kkm }}"
+                       class="w-16 h-9 px-2.5 bg-slate-50 text-slate-800 font-bold text-xs rounded-xl border border-slate-200 focus:bg-white focus:border-emerald-500 outline-none text-center">
+                <button type="submit" class="h-9 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
+                    Ubah
+                </button>
+            </div>
         </form>
     </div>
 

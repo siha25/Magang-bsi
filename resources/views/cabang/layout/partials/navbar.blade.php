@@ -36,10 +36,10 @@
     $currentLocale = app()->getLocale();
 @endphp
 
-<header class="sticky top-0 z-30 h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-emerald-100/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-all">
+<header class="sticky top-0 z-30 h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-emerald-100/80 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 transition-all">
     
     {{-- Sisi Kiri: Tombol Sidebar & Judul Halaman Dinamis --}}
-    <div class="flex items-center min-w-0 gap-3">
+    <div class="flex items-center min-w-0 flex-1 gap-2.5 sm:gap-3">
         <button type="button" onclick="toggleSidebar()" aria-label="{{ __('Buka/tutup sidebar') }}"
             class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 border border-emerald-200/80 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 transition-colors shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -48,14 +48,14 @@
         </button>
 
         <div class="flex flex-col min-w-0">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate leading-tight">
+            <h1 class="text-sm sm:text-lg font-bold text-slate-900 tracking-tight truncate leading-tight">
                 {{ $headerTitle }}
             </h1>
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400 min-w-0 mt-0.5">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
                 <span class="font-medium text-emerald-800 truncate">{{ $namaCabang }}</span>
-                <span>&bull;</span>
-                <span class="truncate">{{ $daerahCabang }}</span>
+                <span class="hidden md:inline shrink-0">&bull;</span>
+                <span class="hidden md:inline truncate">{{ $daerahCabang }}</span>
             </div>
         </div>
     </div>

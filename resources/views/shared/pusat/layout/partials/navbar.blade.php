@@ -33,26 +33,26 @@
     $currentLocale = app()->getLocale();
 @endphp
 
-<header class="sticky top-0 z-30 h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-emerald-100/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-all">
+<header class="sticky top-0 z-30 h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-emerald-100/80 px-3.5 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 transition-all">
     
-    {{-- Sisi Kiri: Judul Halaman Dinamis --}}
-    <div class="flex items-center min-w-0 gap-3">
+    {{-- Sisi Kiri: Tombol Sidebar & Judul Halaman Dinamis --}}
+    <div class="flex items-center min-w-0 flex-1 gap-2.5 sm:gap-3">
         <button type="button" onclick="toggleSidebar()" aria-label="Buka/tutup sidebar"
-            class="flex items-center justify-center w-[42px] h-[42px] border border-emerald-200 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+            class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 border border-emerald-200/80 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
         </button>
 
         <div class="flex flex-col min-w-0">
-            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate leading-tight">
+            <h1 class="text-sm sm:text-lg font-bold text-slate-900 tracking-tight truncate leading-tight">
                 {{ $headerTitle }}
             </h1>
-            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                <span class="font-medium text-emerald-800">Yayasan Rumah Harapan Pusat</span>
-                <span>•</span>
-                <span>Monitoring Nasional Multi-Cabang</span>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400 min-w-0 mt-0.5">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                <span class="font-medium text-emerald-800 truncate">Yayasan Rumah Harapan Pusat</span>
+                <span class="hidden md:inline shrink-0">&bull;</span>
+                <span class="hidden md:inline truncate">Monitoring Nasional Multi-Cabang</span>
             </div>
         </div>
     </div>
@@ -67,7 +67,7 @@
                     onclick="toggleUserMenu()"
                     aria-haspopup="true"
                     aria-expanded="false"
-                    class="flex items-center gap-2.5 sm:gap-3 py-1.5 pl-1.5 pr-3 sm:pr-4 bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200/80 rounded-full transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+                    class="flex items-center gap-2 sm:gap-3 py-1 sm:py-1.5 pl-1 sm:pl-1.5 pr-2.5 sm:pr-4 bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200/80 rounded-full transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
                 
                 {{-- Avatar Inisial --}}
                 <span class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-emerald-700 via-emerald-600 to-teal-500 text-white text-xs sm:text-sm font-bold shadow-sm shadow-emerald-700/25 shrink-0">
@@ -92,7 +92,7 @@
 
             {{-- Panel Menu Dropdown Profil --}}
             <div id="user-menu" 
-                 class="hidden absolute right-0 mt-2.5 w-72 rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-slate-900/10 z-50 p-2 transform origin-top-right transition-all"
+                 class="hidden absolute right-0 mt-2.5 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-emerald-100 bg-white shadow-xl shadow-slate-900/10 z-50 p-2 transform origin-top-right transition-all"
                  role="menu"
                  aria-orientation="vertical"
                  aria-labelledby="user-btn">
