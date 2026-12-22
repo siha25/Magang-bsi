@@ -135,7 +135,7 @@
     "Laporan & Rekapitulasi": "Reports & Recapitulation",
     "Pusat Laporan & Rekapitulasi": "Reports & Recapitulation Center",
     "Laporan Rekapitulasi Pendidikan & Pembinaan Santri Seluruh Cabang": "All-Branch Student Education & Development Recapitulation Report",
-    "Rekap data asrama, kegiatan harian, setoran hafalan Al-Qur'an & Hadis, serta nilai Pengetahuan Diniyah seluruh cabang.": "Recapitulation of dormitory data, daily activities, Qur'an & Hadith memorization submissions, and Islamic Knowledge grades across all branches.",
+    "Rekap data asrama, kegiatan harian, setoran hafalan Al-Qur'an & Hadis, serta nilai Pengetahuan Diniyah seluruh cabang.": "Summary of dormitory data, daily activities, Al-Qur'an & Hadith memorization submissions, and Islamic Knowledge scores across all branches.",
     "Rekapitulasi Asrama": "Dormitory Recapitulation",
     "Jenis Laporan": "Report Type",
     "Periode": "Period",
@@ -203,6 +203,5 @@
     "Portal Manager": "Manager Portal",
     "Portal Staff Cabang": "Branch Staff Portal",
     "Portal Pendidikan": "Education Portal",
-    "Kelola Cabang": "Manage Branches",
-    "Rekap data asrama, kegiatan harian, setoran hafalan Al-Qur'an & Hadis, serta nilai Pengetahuan Diniyah seluruh cabang.": "Summary of dormitory data, daily activities, Al-Qur'an & Hadith memorization submissions, and Islamic Knowledge scores across all branches."
+    "Kelola Cabang": "Manage Branches"
 }

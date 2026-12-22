@@ -1,6 +1,6 @@
 {{-- BAGIAN: PENGURUS CABANG - Navbar & Dropdown Profil Cabang --}}
 @php
-    $headerTitle = trim($__env->yieldContent('header_title'));
+    $headerTitle = html_entity_decode(trim($__env->yieldContent('header_title')), ENT_QUOTES, 'UTF-8');
     if (empty($headerTitle)) {
         if (request()->routeIs('cabang.dashboard')) {
             $headerTitle = __('Dashboard Cabang');
@@ -23,7 +23,7 @@
         } elseif (request()->routeIs('mustahiq.*')) {
             $headerTitle = __('Data Mustahiq');
         } else {
-            $headerTitle = trim($__env->yieldContent('title', __('Cabang')));
+            $headerTitle = html_entity_decode(trim($__env->yieldContent('title', __('Cabang'))), ENT_QUOTES, 'UTF-8');
         }
     }
 
