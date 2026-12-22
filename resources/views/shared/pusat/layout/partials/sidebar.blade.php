@@ -145,6 +145,17 @@
                 {{ __('Administrasi') }}
             </div>
             <nav class="space-y-1">
+                @if(auth()->user()?->isAdminPusat())
+                {{-- Kelola Cabang (Khusus Admin Pendik) --}}
+                <a href="{{ route('pusat.kelola-cabang.index') }}" 
+                   class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ request()->routeIs('pusat.kelola-cabang.*') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
+                    <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('pusat.kelola-cabang.*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4" />
+                    </svg>
+                    <span>{{ __('Kelola Cabang') }}</span>
+                </a>
+                @endif
+
                 {{-- Laporan --}}
                 <a href="{{ route('pusat.laporan.index') }}" 
                    class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all {{ request()->routeIs('pusat.laporan.*') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">

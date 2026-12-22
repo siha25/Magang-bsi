@@ -25,10 +25,19 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
             </div>
-            <h3 class="text-base font-bold text-slate-800 mb-1">Modul Hafalan Hadis (Pusat)</h3>
-            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-                Navigasi Hafalan Hadis telah terhubung. Tampilan dan data monitoring akan diselaraskan dengan modul cabang pada tahap implementasi selanjutnya.
+            <h3 class="text-base font-bold text-slate-800 mb-1">Monitoring Hafalan Hadis Dialihkan ke Review Hafalan</h3>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-5">
+                Daftar setoran dan persetujuan hafalan hadis dari seluruh cabang kini terpusat pada halaman Review Hafalan Hadis.
             </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="{{ route('pusat.review-hafalan.hadis.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors">
+                    <span>Buka Review Hafalan Hadis</span>
+                    <span>&rarr;</span>
+                </a>
+                <a href="{{ route('pusat.dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+                    <span>Kembali ke Dashboard</span>
+                </a>
+            </div>
         </div>
     </div>
 </div>

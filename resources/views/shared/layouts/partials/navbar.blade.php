@@ -55,18 +55,32 @@
 {{-- Topbar / Header Minimalis Pendidikan Ansuh --}}
 <header class="sticky top-0 z-30 h-16 sm:h-20 bg-white/95 backdrop-blur-md border-b border-emerald-100/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between transition-all">
     
-    {{-- Sisi Kiri: Judul Halaman Dinamis (Tanpa elemen atau tombol yang tidak semestinya) --}}
-    <div class="flex items-center min-w-0">
-
-        <button type="button" onclick="toggleSidebar()" aria-label="Buka/tutup sidebar"
-            class="flex items-center justify-center w-[42px] h-[42px] mr-3 border border-emerald-200 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors cursor-pointer shrink-0 focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
+    {{-- Sisi Kiri: Tombol Sidebar & Judul Halaman Dinamis --}}
+    <div class="flex items-center min-w-0 gap-3">
+        <button type="button" onclick="toggleSidebar()" aria-label="{{ __('Buka/tutup sidebar') }}"
+            class="flex items-center justify-center w-10 h-10 sm:w-11 sm:h-11 border border-emerald-200/80 rounded-xl bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-900 transition-colors shrink-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
             <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
             </svg>
         </button>
-        <h1 class="text-base sm:text-lg lg:text-xl font-bold text-slate-900 tracking-tight truncate">
-            {{ $headerTitle }}
-        </h1>
+
+        <div class="flex flex-col min-w-0">
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate leading-tight">
+                {{ $headerTitle }}
+            </h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"></span>
+                @if($user && $user->isAdminCabang())
+                    <span class="font-medium text-emerald-800 truncate">{{ \App\Shared\Auth\CabangSession::getNamaCabang() }}</span>
+                    <span class="hidden sm:inline">&bull;</span>
+                    <span class="hidden sm:inline truncate">{{ \App\Shared\Auth\CabangSession::getDaerah() }}</span>
+                @else
+                    <span class="font-medium text-emerald-800 truncate">Yayasan Rumah Harapan Pusat</span>
+                    <span class="hidden sm:inline">&bull;</span>
+                    <span class="hidden sm:inline truncate">{{ $userRole }}</span>
+                @endif
+            </div>
+        </div>
     </div>
 
     {{-- Sisi Kanan: Identitas Pengguna Ringkas (Avatar, Nama Singkat, Peran) & Tombol Logout --}}
@@ -115,16 +129,22 @@
         class="flex items-center gap-2.5 sm:gap-3 py-1.5 pl-1.5 pr-3 sm:pr-4 bg-emerald-50/80 hover:bg-emerald-100/70 border border-emerald-200 rounded-full transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30">
         
         {{-- Avatar --}}
-    <span style="display:flex; align-items:center; justify-content:center; width:36px; height:36px; min-width:36px; border-radius:9999px; background:linear-gradient(135deg,#0f766e,#059669); color:#ffffff; font-size:13px; font-weight:700; box-shadow:0 4px 8px rgba(5,150,105,.35);">
-        {{ strtoupper(substr($userName, 0, 2)) }}
-    </span>
-       {{-- Nama --}}
-<span class="hidden sm:inline text-sm font-bold text-slate-900 whitespace-nowrap max-w-[160px] truncate">
-    {{ $userName }}
-</span>
+        <span class="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-tr from-emerald-700 via-emerald-600 to-teal-500 text-white text-xs sm:text-sm font-bold shadow-sm shadow-emerald-700/25 shrink-0">
+            {{ strtoupper(substr($userName, 0, 2)) }}
+        </span>
+
+        {{-- Info Pengurus & Peran (Desktop) --}}
+        <div class="hidden sm:flex flex-col text-left min-w-0 max-w-[150px]">
+            <span class="text-xs font-bold text-slate-900 truncate leading-tight">
+                {{ $userName }}
+            </span>
+            <span class="text-[10px] text-emerald-700 font-semibold truncate leading-tight mt-0.5">
+                {{ $userRole }}
+            </span>
+        </div>
 
         {{-- Chevron --}}
-        <svg id="user-chevron" class="w-4 h-4 text-slate-700 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <svg id="user-chevron" class="w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
         </svg>
     </button>

@@ -23,8 +23,8 @@
 
         <div>
             <a href="{{ route('users.create') }}" 
-               class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+               class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
                 <span>Tambah Pengguna Baru</span>
@@ -129,7 +129,7 @@
             <form method="GET" action="{{ route('users.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                 
                 {{-- Input Pencarian Nama & Email --}}
-                <div class="sm:col-span-6 relative">
+                <div class="sm:col-span-12 lg:col-span-5 relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -139,13 +139,13 @@
                            name="cari" 
                            value="{{ request('cari') }}" 
                            placeholder="Cari nama atau email pengguna..." 
-                           class="w-full text-xs sm:text-sm pl-9 pr-4 py-2 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
+                           class="w-full h-10 text-xs sm:text-sm pl-9 pr-4 rounded-xl border border-slate-200 bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all">
                 </div>
 
                 {{-- Filter Role --}}
-                <div class="sm:col-span-3">
+                <div class="sm:col-span-5 lg:col-span-3">
                     <select name="role" 
-                            class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                            class="w-full h-10 text-xs sm:text-sm px-3 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                         <option value="">Semua Peran / Role</option>
                         <option value="{{ \App\Models\User::ROLE_ADMIN_PUSAT }}" {{ request('role') === \App\Models\User::ROLE_ADMIN_PUSAT ? 'selected' : '' }}>Admin Pendik</option>
                         <option value="{{ \App\Models\User::ROLE_ADMIN_CABANG }}" {{ request('role') === \App\Models\User::ROLE_ADMIN_CABANG ? 'selected' : '' }}>Staff Cabang</option>
@@ -154,21 +154,28 @@
                 </div>
 
                 {{-- Filter Status Akun --}}
-                <div class="sm:col-span-2">
+                <div class="sm:col-span-4 lg:col-span-2">
                     <select name="status" 
-                            class="w-full text-xs sm:text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
+                            class="w-full h-10 text-xs sm:text-sm px-3 rounded-xl border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500">
                         <option value="">Semua Status</option>
                         <option value="aktif" {{ request('status') === 'aktif' ? 'selected' : '' }}>Aktif</option>
                         <option value="nonaktif" {{ request('status') === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                     </select>
                 </div>
 
-                {{-- Tombol Terapkan --}}
-                <div class="sm:col-span-1">
+                {{-- Tombol Terapkan & Reset --}}
+                <div class="sm:col-span-3 lg:col-span-2 flex items-center gap-2">
                     <button type="submit" 
-                            class="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1 shadow-xs">
+                            class="flex-1 h-10 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1 shadow-xs cursor-pointer whitespace-nowrap">
                         <span>Filter</span>
                     </button>
+                    @if(request()->anyFilled(['cari', 'role', 'status']))
+                        <a href="{{ route('users.index') }}"
+                           class="h-10 px-3 inline-flex items-center justify-center rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 text-xs font-semibold transition-colors shrink-0"
+                           title="Reset Filter">
+                            &times;
+                        </a>
+                    @endif
                 </div>
 
             </form>

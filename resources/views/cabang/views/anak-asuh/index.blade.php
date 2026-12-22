@@ -41,22 +41,22 @@
     {{-- Tabel Santri --}}
     <div class="bg-white rounded-3xl border border-emerald-100/90 shadow-sm overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-emerald-50/30 via-white to-white">
-            <form method="GET" action="{{ route('cabang.santri.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <form method="GET" action="{{ route('cabang.santri.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
                 <div>
-                    <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari nomor induk atau nama santri..." class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <input type="text" name="cari" value="{{ request('cari') }}" placeholder="Cari nomor induk atau nama santri..." class="w-full h-10 px-3.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 </div>
                 <div>
-                    <select name="jenjang" class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <select name="jenjang" class="w-full h-10 px-3.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         <option value="">Semua Jenjang</option>
                         <option value="SD" {{ request('jenjang') === 'SD' ? 'selected' : '' }}>SD</option>
                         <option value="SMP" {{ request('jenjang') === 'SMP' ? 'selected' : '' }}>SMP</option>
                         <option value="SMA" {{ request('jenjang') === 'SMA' ? 'selected' : '' }}>SMA</option>
                     </select>
                 </div>
-                <div class="flex gap-2">
-                    <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Filter</button>
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="h-10 flex-1 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">Filter</button>
                     @if(request()->hasAny(['cari', 'jenjang']))
-                        <a href="{{ route('cabang.santri.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">Reset</a>
+                        <a href="{{ route('cabang.santri.index') }}" class="h-10 inline-flex items-center justify-center px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors">Reset</a>
                     @endif
                 </div>
             </form>
@@ -86,13 +86,15 @@
                                 </span>
                             </td>
                             <td class="px-4 py-3 text-xs text-slate-600">{{ $santri->tanggal_masuk?->format('d/m/Y') ?? '-' }}</td>
-                            <td class="px-4 py-3 text-center space-x-1">
-                                <a href="{{ route('cabang.hafalan-quran.create', ['anak_asuh_id' => $santri->id]) }}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors" title="Input Hafalan">
-                                    <span>+ Hafalan</span>
-                                </a>
-                                <a href="{{ route('cabang.diniyah.create', ['anak_asuh_id' => $santri->id]) }}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors" title="Input Diniyah">
-                                    <span>+ Diniyah</span>
-                                </a>
+                            <td class="px-4 py-3 text-center whitespace-nowrap">
+                                <div class="inline-flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('cabang.hafalan-quran.create', ['anak_asuh_id' => $santri->id]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors" title="Input Hafalan">
+                                        <span>+ Hafalan</span>
+                                    </a>
+                                    <a href="{{ route('cabang.diniyah.create', ['anak_asuh_id' => $santri->id]) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors" title="Input Diniyah">
+                                        <span>+ Diniyah</span>
+                                    </a>
+                                </div>
                             </td>
                         </tr>
                     @empty

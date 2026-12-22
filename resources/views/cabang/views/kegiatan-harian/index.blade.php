@@ -17,8 +17,8 @@
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Catatan aktivitas harian cabang <strong>{{ $cabang?->nama_asrama }}</strong> ({{ $cabang?->wilayah }}).</p>
         </div>
 
-        <a href="{{ route('cabang.kegiatan-harian.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <a href="{{ route('cabang.kegiatan-harian.create') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-semibold shadow-md shadow-orange-500/25 transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
             <span>Tambah Kegiatan</span>
@@ -39,12 +39,12 @@
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-emerald-50/30 via-white to-white">
             <form method="GET" action="{{ route('cabang.kegiatan-harian.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 <div>
-                    <label for="filter-tanggal" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Tanggal</label>
-                    <input id="filter-tanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <label for="filter-tanggal" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Tanggal</label>
+                    <input id="filter-tanggal" type="date" name="tanggal" value="{{ request('tanggal') }}" class="w-full h-10 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 </div>
                 <div>
-                    <label for="filter-kategori" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Kategori</label>
-                    <select id="filter-kategori" name="kategori" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                    <label for="filter-kategori" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Kategori</label>
+                    <select id="filter-kategori" name="kategori" class="w-full h-10 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         <option value="">Semua Kategori</option>
                         <option value="belajar" {{ request('kategori') === 'belajar' ? 'selected' : '' }}>Belajar</option>
                         <option value="muhadhoroh" {{ request('kategori') === 'muhadhoroh' ? 'selected' : '' }}>Muhadhoroh</option>
@@ -53,10 +53,10 @@
                         <option value="bersih_bersih" {{ request('kategori') === 'bersih_bersih' ? 'selected' : '' }}>Bersih-bersih</option>
                     </select>
                 </div>
-                <div class="flex gap-2">
-                    <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">Terapkan Filter</button>
+                <div class="flex items-center gap-2">
+                    <button type="submit" class="h-10 flex-1 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">Terapkan Filter</button>
                     @if(request()->hasAny(['tanggal', 'kategori']))
-                        <a href="{{ route('cabang.kegiatan-harian.index') }}" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors">Reset</a>
+                        <a href="{{ route('cabang.kegiatan-harian.index') }}" class="h-10 inline-flex items-center justify-center px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors">Reset</a>
                     @endif
                 </div>
             </form>

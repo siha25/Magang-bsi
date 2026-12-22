@@ -28,8 +28,8 @@
             </p>
         </div>
         <a href="{{ route('pusat.kelola-cabang.create') }}"
-           class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all self-start sm:self-auto">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+           class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             <span>Tambah Cabang Baru</span>
         </a>
     </div>
@@ -60,16 +60,16 @@
 
     {{-- Filter & Pencarian --}}
     <div class="bg-white rounded-3xl p-5 border border-emerald-100/90 shadow-xs">
-        <form method="GET" action="{{ route('pusat.kelola-cabang.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <form method="GET" action="{{ route('pusat.kelola-cabang.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             <div>
-                <label for="cari" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cari Cabang / PJ / Email</label>
+                <label for="cari" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cari Cabang / PJ / Email</label>
                 <input type="text" name="cari" id="cari" value="{{ $cari }}" placeholder="Nama cabang, kode, email..."
-                       class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                       class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
             </div>
 
             <div>
-                <label for="daerah" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Wilayah / Daerah</label>
-                <select name="daerah" id="daerah" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                <label for="daerah" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Wilayah / Daerah</label>
+                <select name="daerah" id="daerah" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
                     <option value="">Semua Wilayah</option>
                     @foreach($daerahOptions as $d)
                         <option value="{{ $d }}" {{ $daerah === $d ? 'selected' : '' }}>{{ $d }}</option>
@@ -78,20 +78,20 @@
             </div>
 
             <div>
-                <label for="status" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status Operasional</label>
-                <select name="status" id="status" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                <label for="status" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Operasional</label>
+                <select name="status" id="status" class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
                     <option value="">Semua Status</option>
                     <option value="aktif" {{ $status === 'aktif' ? 'selected' : '' }}>Aktif</option>
                     <option value="nonaktif" {{ $status === 'nonaktif' ? 'selected' : '' }}>Nonaktif</option>
                 </select>
             </div>
 
-            <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors">
+            <div class="flex items-center gap-2">
+                <button type="submit" class="h-10 flex-1 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
                     Filter
                 </button>
                 @if($cari !== '' || $daerah !== '' || $status !== '')
-                    <a href="{{ route('pusat.kelola-cabang.index') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-xl transition-colors">
+                    <a href="{{ route('pusat.kelola-cabang.index') }}" class="h-10 inline-flex items-center justify-center px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-xl transition-colors">
                         Reset
                     </a>
                 @endif
@@ -202,25 +202,32 @@
 </div>
 
 {{-- Modal Reset Password --}}
-<div id="resetPasswordModal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
-        <h3 class="text-base font-bold text-slate-900 mb-1">Reset Password Akun Cabang</h3>
-        <p class="text-xs text-slate-500 mb-4" id="resetModalSubtitle">Atur password baru untuk akun cabang.</p>
+<div id="resetPasswordModal" onclick="if(event.target === this) closeResetModal()" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+                <h3 class="text-base font-bold text-slate-900">Reset Password Akun Cabang</h3>
+                <p class="text-xs text-slate-500 mt-1" id="resetModalSubtitle">Atur password baru untuk akun cabang.</p>
+            </div>
+            <button type="button" onclick="closeResetModal()" aria-label="Tutup modal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center shrink-0 transition-colors cursor-pointer">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
 
         <form id="resetPasswordForm" method="POST" action="">
             @csrf
             <div class="mb-4">
-                <label for="new_password" class="block text-xs font-semibold text-slate-700 mb-1">Password Baru (min. 6 karakter)</label>
+                <label for="new_password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password Baru (min. 6 karakter)</label>
                 <input type="password" name="password" id="new_password" required minlength="6"
-                       class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                       class="w-full h-10 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none"
                        placeholder="Masukkan password baru...">
             </div>
 
-            <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-                <button type="button" onclick="closeResetModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+            <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeResetModal()" class="h-10 px-4 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" class="px-4 py-2 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-colors">
+                <button type="submit" class="h-10 px-4 text-xs font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition-colors cursor-pointer">
                     Simpan Password
                 </button>
             </div>

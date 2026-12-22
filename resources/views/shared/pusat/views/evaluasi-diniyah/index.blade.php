@@ -83,12 +83,12 @@
 
     {{-- Filter Bar --}}
     <div class="bg-white rounded-3xl p-5 border border-emerald-100/90 shadow-xs">
-        <form method="GET" action="{{ route('pusat.evaluasi-diniyah.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <form method="GET" action="{{ route('pusat.evaluasi-diniyah.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
             <input type="hidden" name="kkm" value="{{ $kkm }}">
 
             <div>
-                <label for="cabang_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Cabang</label>
-                <select name="cabang_id" id="cabang_id" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 outline-none">
+                <label for="cabang_id" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cabang</label>
+                <select name="cabang_id" id="cabang_id" class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 outline-none">
                     <option value="">Semua Cabang</option>
                     @foreach($cabangOptions as $c)
                         <option value="{{ $c->id }}" {{ (string)$filters['cabang_id'] === (string)$c->id ? 'selected' : '' }}>
@@ -99,8 +99,8 @@
             </div>
 
             <div>
-                <label for="daerah" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Wilayah / Daerah</label>
-                <select name="daerah" id="daerah" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 outline-none">
+                <label for="daerah" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Wilayah / Daerah</label>
+                <select name="daerah" id="daerah" class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 outline-none">
                     <option value="">Semua Wilayah</option>
                     @foreach($daerahOptions as $d)
                         <option value="{{ $d }}" {{ $filters['daerah'] === $d ? 'selected' : '' }}>{{ $d }}</option>
@@ -109,8 +109,8 @@
             </div>
 
             <div>
-                <label for="status_tindak_lanjut" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Status Tindak Lanjut</label>
-                <select name="status_tindak_lanjut" id="status_tindak_lanjut" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 outline-none">
+                <label for="status_tindak_lanjut" class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Status Tindak Lanjut</label>
+                <select name="status_tindak_lanjut" id="status_tindak_lanjut" class="w-full h-10 px-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:border-emerald-500 outline-none">
                     <option value="">Semua Status</option>
                     @foreach($statusOptions as $val => $lbl)
                         <option value="{{ $val }}" {{ $filters['status_tindak_lanjut'] === $val ? 'selected' : '' }}>{{ $lbl }}</option>
@@ -118,12 +118,12 @@
                 </select>
             </div>
 
-            <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors">
+            <div class="flex items-center gap-2">
+                <button type="submit" class="h-10 flex-1 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
                     Filter
                 </button>
                 @if(array_filter($filters))
-                    <a href="{{ route('pusat.evaluasi-diniyah.index', ['kkm' => $kkm]) }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-xl transition-colors">
+                    <a href="{{ route('pusat.evaluasi-diniyah.index', ['kkm' => $kkm]) }}" class="h-10 inline-flex items-center justify-center px-3.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-xl transition-colors">
                         Reset
                     </a>
                 @endif
@@ -145,7 +145,7 @@
                             <div class="flex items-center gap-2 flex-wrap">
                                 <h3 class="text-sm font-bold text-slate-900">{{ $ev->anakAsuh?->nama_lengkap ?? 'Santri #' . $ev->anak_asuh_id }}</h3>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
-                                    NIS: {{ $ev->anakAsuh?->nis ?? '-' }}
+                                    NIS: {{ $ev->anakAsuh?->nomor_induk ?? '-' }}
                                 </span>
                                 <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                                     {{ $ev->asrama?->nama_asrama }} ({{ $ev->asrama?->wilayah ?? '-' }})
@@ -213,7 +213,7 @@
                                     </select>
                                 </div>
 
-                                <button type="submit" class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors self-end">
+                                <button type="submit" class="w-full h-10 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors cursor-pointer">
                                     Simpan Evaluasi Pusat
                                 </button>
                             </div>

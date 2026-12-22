@@ -261,17 +261,17 @@
 
                 {{-- Mini Ringkasan Indikator Hafalan --}}
                 <div class="grid grid-cols-3 gap-2.5 my-4">
-                    <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-100 text-center">
+                    <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-100 text-center flex flex-col justify-center">
                         <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Total</span>
-                        <span class="text-base font-extrabold text-slate-800">{{ $stats['evaluasi_hafalan']['total'] }}</span>
+                        <span class="text-base font-extrabold text-slate-800 mt-0.5">{{ $stats['evaluasi_hafalan']['total'] }}</span>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-100 text-center">
-                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</span>
-                        <span class="text-base font-extrabold text-slate-600">Predikat A/B/C</span>
+                    <div class="p-2.5 rounded-xl bg-slate-50/80 border border-slate-100 text-center flex flex-col justify-center">
+                        <span class="block text-[10px] font-bold text-slate-400 uppercase tracking-wider">Skala</span>
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-700 mt-0.5 whitespace-nowrap">Predikat A/B/C</span>
                     </div>
-                    <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-100 text-center">
+                    <div class="p-2.5 rounded-xl bg-amber-50/80 border border-amber-100 text-center flex flex-col justify-center">
                         <span class="block text-[10px] font-bold text-amber-700 uppercase tracking-wider">Predikat A</span>
-                        <span class="text-base font-extrabold text-amber-800">{{ $stats['evaluasi_hafalan']['predikat_a'] ?? 0 }}</span>
+                        <span class="text-base font-extrabold text-amber-800 mt-0.5">{{ $stats['evaluasi_hafalan']['predikat_a'] ?? 0 }}</span>
                     </div>
                 </div>
 

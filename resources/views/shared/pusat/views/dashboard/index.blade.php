@@ -63,7 +63,11 @@
             </div>
             <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
                 <span>{{ $dashboardData['total_cabang_aktif'] }} status aktif</span>
-                <a href="{{ route('pusat.kelola-cabang.index') }}" class="font-semibold text-emerald-700 hover:underline">Kelola &rarr;</a>
+                @if(auth()->user()?->isAdminPusat())
+                    <a href="{{ route('pusat.kelola-cabang.index') }}" class="font-semibold text-emerald-700 hover:underline">Kelola &rarr;</a>
+                @else
+                    <a href="{{ route('asrama.index') }}" class="font-semibold text-emerald-700 hover:underline">Lihat &rarr;</a>
+                @endif
             </div>
         </div>
 

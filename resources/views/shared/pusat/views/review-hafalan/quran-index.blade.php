@@ -16,7 +16,7 @@
             <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Review Setoran Hafalan Al-Qur'an</h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Daftar setoran yang menunggu persetujuan Admin Pendik.</p>
         </div>
-        <a href="{{ route('pusat.review-hafalan.hadis.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-all">
+        <a href="{{ route('pusat.review-hafalan.hadis.index') }}" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition-all">
             Lihat Hafalan Hadis &rarr;
         </a>
     </div>
@@ -30,25 +30,33 @@
         </div>
     @endif
 
-    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
-        ⏳ <strong>{{ $totalPending }}</strong> setoran hafalan Al-Qur'an sedang menunggu review.
+    <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium flex items-center gap-2.5">
+        <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span><strong>{{ $totalPending }}</strong> setoran hafalan Al-Qur'an sedang menunggu review.</span>
     </div>
 
     {{-- Filter --}}
     <div class="bg-white rounded-3xl border border-emerald-100/90 shadow-sm overflow-hidden">
         <div class="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-emerald-50/30 via-white to-white">
-            <form method="GET" action="{{ route('pusat.review-hafalan.quran.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div class="sm:col-span-2">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama santri, nomor induk, atau surah..." class="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+            <form method="GET" action="{{ route('pusat.review-hafalan.quran.index') }}" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+                <div class="sm:col-span-6">
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama santri, nomor induk, atau surah..." class="w-full h-10 px-3.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 </div>
-                <div class="flex gap-2">
-                    <select name="asrama_id" class="flex-1 px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
+                <div class="sm:col-span-4">
+                    <select name="asrama_id" class="w-full h-10 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         <option value="">Semua Cabang</option>
                         @foreach($asramaOptions as $asrama)
                             <option value="{{ $asrama->id }}" {{ request('asrama_id') == $asrama->id ? 'selected' : '' }}>{{ $asrama->nama_asrama }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Cari</button>
+                </div>
+                <div class="sm:col-span-2 flex items-center gap-2">
+                    <button type="submit" class="h-10 flex-1 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">Cari</button>
+                    @if(request()->anyFilled(['search', 'asrama_id']))
+                        <a href="{{ route('pusat.review-hafalan.quran.index') }}" class="h-10 inline-flex items-center justify-center px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition-colors shrink-0" title="Reset Filter">&times;</a>
+                    @endif
                 </div>
             </form>
         </div>

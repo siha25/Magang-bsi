@@ -55,7 +55,7 @@
             <div class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('Menu Utama') }}</div>
             <nav class="space-y-1">
                 {{-- Dashboard --}}
-                <a href="{{ auth()->user()?->isAdminPusat() || auth()->user()?->isPimpinanPusat() ? route('pusat.dashboard') : route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 {{ request()->routeIs('dashboard') || request()->routeIs('pusat.dashboard') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
+                <a href="{{ auth()->user()?->isAdminCabang() ? route('cabang.dashboard') : (auth()->user()?->isAdminPusat() || auth()->user()?->isPimpinanPusat() ? route('pusat.dashboard') : route('dashboard')) }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all duration-150 {{ request()->routeIs('dashboard') || request()->routeIs('pusat.dashboard') || request()->routeIs('cabang.dashboard') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
                     <svg class="w-5 h-5 {{ request()->routeIs('dashboard') || request()->routeIs('pusat.dashboard') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span>{{ __('Dashboard') }}</span>
                 </a>
@@ -148,24 +148,20 @@
         <div>
             <div class="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">{{ __('Administrasi') }}</div>
             <nav class="space-y-1">
-                @if(!auth()->user()?->isAdminPusat())
-                {{-- Kasus & Pembinaan (Non-Admin Pendik) --}}
-                <a href="#kasus-pembinaan" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70 transition-all group">
-                    <svg class="w-5 h-5 text-slate-400 group-hover:text-emerald-600 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    <span>Kasus & Pembinaan</span>
+                @if(auth()->user()?->isAdminPusat())
+                {{-- Kelola Cabang (Khusus Admin Pendik) --}}
+                <a href="{{ route('pusat.kelola-cabang.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all group {{ request()->routeIs('pusat.kelola-cabang.*') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
+                    <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('pusat.kelola-cabang.*') ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600' }} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4"/></svg>
+                    <span>{{ __('Kelola Cabang') }}</span>
                 </a>
                 @endif
+                @if(auth()->user()?->isAdminPusat() || auth()->user()?->isPimpinanPusat())
                 {{-- Laporan --}}
-                @php
-                    $laporanHref = (auth()->user()?->isAdminPusat() || auth()->user()?->isPimpinanPusat())
-                        ? route('pusat.laporan.index')
-                        : '#laporan';
-                    $isLaporanRoute = request()->routeIs('pusat.laporan.*');
-                @endphp
-                <a href="{{ $laporanHref }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all group {{ $isLaporanRoute ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
-                    <svg class="w-5 h-5 {{ $isLaporanRoute ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600' }} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                <a href="{{ route('pusat.laporan.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all group {{ request()->routeIs('pusat.laporan.*') ? 'bg-emerald-600 text-white font-semibold shadow-sm shadow-emerald-600/30' : 'font-medium text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/70' }}">
+                    <svg class="w-5 h-5 shrink-0 {{ request()->routeIs('pusat.laporan.*') ? 'text-white' : 'text-slate-400 group-hover:text-emerald-600' }} transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>{{ __('Laporan') }}</span>
                 </a>
+                @endif
                 {{-- Pengaturan --}}
                 @php
                     $pengaturanHref = (auth()->user()?->isAdminPusat() || auth()->user()?->isPimpinanPusat())

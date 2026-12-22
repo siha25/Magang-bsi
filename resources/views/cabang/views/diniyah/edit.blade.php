@@ -68,7 +68,7 @@
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-700">Dokumen Bukti Hasil Ujian</label>
                     @if($evaluasi->dokumen_bukti)
                         <div class="p-3 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center gap-3 mb-2">
-                            <svg class="w-5 h-5 text-emerald-600 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <div class="flex-1 text-xs">
