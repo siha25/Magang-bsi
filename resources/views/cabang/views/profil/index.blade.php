@@ -222,7 +222,12 @@
                                 </div>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
-                                {{ ucfirst(str_replace('_', ' ', $u->role)) }}
+                                {{ match ($u->role) {
+                                    \App\Models\User::ROLE_ADMIN_PUSAT => 'Admin Pendik',
+                                    \App\Models\User::ROLE_ADMIN_CABANG => 'Staff Cabang',
+                                    \App\Models\User::ROLE_PIMPINAN_PUSAT => 'Manager',
+                                    default => ucfirst(str_replace('_', ' ', $u->role)),
+                                } }}
                             </span>
                         </div>
                     @empty

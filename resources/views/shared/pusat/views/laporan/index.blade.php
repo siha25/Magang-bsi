@@ -162,14 +162,14 @@
             </p>
         </div>
 
-        {{-- Kartu 3: Setoran Hafalan Qur'an & Hadis --}}
+        {{-- Kartu 3: Setoran Hafalan Al-Qur'an & Hadis --}}
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-emerald-100/90 shadow-xs">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">{{ __("Hafalan Qur'an & Hadis") }}</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">{{ __("Hafalan Al-Qur'an & Hadis") }}</span>
             <span class="text-2xl font-extrabold text-slate-900">
                 {{ number_format($summary['total_hafalan_quran'] + $summary['total_hafalan_hadis']) }}
             </span>
             <p class="text-[11px] text-slate-500 mt-2">
-                Qur'an {{ $summary['total_hafalan_quran'] }} ({{ $summary['quran_disetujui'] }} {{ __('disetujui') }}) &bull; Hadis {{ $summary['total_hafalan_hadis'] }}
+                Al-Qur'an {{ $summary['total_hafalan_quran'] }} ({{ $summary['quran_disetujui'] }} {{ __('disetujui') }}) &bull; Hadis {{ $summary['total_hafalan_hadis'] }}
             </p>
         </div>
 

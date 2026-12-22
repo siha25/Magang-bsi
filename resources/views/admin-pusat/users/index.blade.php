@@ -468,7 +468,7 @@
             return;
         }
 
-        const textToCopy = `Kredensial Akses SIMPENA (Rumah Harapan)\nEmail: ${email}\nPassword: ${password}\nURL Login: ${window.location.origin}/login`;
+        const textToCopy = `Kredensial Akses SIPEPA (Rumah Harapan)\nEmail: ${email}\nPassword: ${password}\nURL Login: ${window.location.origin}/login`;
         navigator.clipboard.writeText(textToCopy).then(() => {
             alert(`Kredensial login untuk ${email} berhasil disalin ke clipboard!`);
         }).catch(() => {

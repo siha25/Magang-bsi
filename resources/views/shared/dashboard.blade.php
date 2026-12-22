@@ -6,7 +6,7 @@
 
 @section('content')
 {{-- ================================================================== --}}
-{{-- DASHBOARD ADMIN PENDIK - SIMPENA (Sistem Informasi Manajemen        --}}
+{{-- DASHBOARD ADMIN PENDIK - SIPEPA (Sistem Informasi Manajemen        --}}
 {{-- Pendidikan dan Pembinaan Anak Asuh) Yayasan Rumah Harapan           --}}
 {{-- ================================================================== --}}
 
@@ -431,7 +431,7 @@
                     </svg>
                 </div>
                 <p>Belum ada data kasus dan pembinaan</p>
-                <small class="block text-[11px] text-slate-400 max-w-[200px] mx-auto mt-1">Modul kasus &amp; pembinaan belum tersedia. Anak melakukan kasus: <strong>{{ $kasusAnakTotal }}</strong> &bull; Sudah dibina: <strong>{{ $pembinaanTotal }}</strong></small>
+                <small class="block text-[11px] text-slate-400 max-w-[200px] mx-auto mt-1">Modul kasus &amp; pembinaan belum tersedia. Anak yang tercatat kasus: <strong>{{ $kasusAnakTotal }}</strong> &bull; Sudah dibina: <strong>{{ $pembinaanTotal }}</strong></small>
             </div>
         @endif
     </div>
@@ -456,7 +456,7 @@
                 </svg>
             </div>
             <p>Belum ada laporan kesehatan</p>
-            <small>Modul rekam kesehatan anak asuh Belum tersedia. Total laporan: 0</small>
+            <small>Modul rekam kesehatan anak asuh belum tersedia. Total laporan: 0</small>
         </div>
     </div>
     @endif

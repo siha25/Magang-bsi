@@ -1,4 +1,4 @@
-{{-- BAGIAN: PENGURUS CABANG - Input Hafalan Qur'an --}}
+{{-- BAGIAN: PENGURUS CABANG - Input Hafalan Al-Qur'an --}}
 @extends('cabang.layout.app')
 
 @section('title', "Input Setoran Hafalan Al-Qur'an")

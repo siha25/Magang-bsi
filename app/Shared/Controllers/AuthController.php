@@ -97,7 +97,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Melakukan logout pengguna, menginvalidsi session, dan meregenerasi token CSRF.
+     * Melakukan logout pengguna, menginvalidasi session, dan meregenerasi token CSRF.
      */
     public function logout(Request $request): RedirectResponse
     {

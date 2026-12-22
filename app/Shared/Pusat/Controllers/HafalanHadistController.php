@@ -12,7 +12,7 @@ class HafalanHadistController extends Controller
      */
     public function index()
     {
-        // Placeholder view for Pusat Hafalan Hadist
+        // Placeholder view for Pusat Hafalan Hadis
         return view('shared.pusat.views.hafalan-hadist.index');
     }
 

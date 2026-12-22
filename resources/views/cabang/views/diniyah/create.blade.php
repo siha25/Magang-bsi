@@ -15,7 +15,7 @@
             <span class="text-emerald-800 font-semibold">Input Nilai</span>
         </div>
         <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Input Nilai Pengetahuan Diniyah</h2>
-        <p class="text-xs text-slate-500 mt-0.5">Penilaian ulangan hadis, fiqih, aqidah, tajwid cabang <strong>{{ $cabang?->nama_asrama }}</strong>.</p>
+        <p class="text-xs text-slate-500 mt-0.5">Penilaian ulangan Aqidah, Fikih, Tahsin, Siroh, dan Akhlak cabang <strong>{{ $cabang?->nama_asrama }}</strong>.</p>
     </div>
 
     <div class="bg-white rounded-3xl border border-emerald-100/90 shadow-sm p-5 sm:p-8">

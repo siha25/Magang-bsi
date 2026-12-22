@@ -1,4 +1,4 @@
-{{-- BAGIAN: PENGURUS PUSAT - Monitoring & Evaluasi Hafalan Hadist Pusat --}}
+{{-- BAGIAN: PENGURUS PUSAT - Monitoring & Evaluasi Hafalan Hadis Pusat --}}
 @extends('shared.pusat.layout.app')
 
 @section('title', 'Hafalan Hadis - Pusat')
